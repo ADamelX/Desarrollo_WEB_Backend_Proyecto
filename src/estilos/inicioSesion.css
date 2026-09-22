@@ -1,0 +1,56 @@
+.contenedor-registro,
+.contenedor-login {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.tarjeta-registro,
+.tarjeta-login {
+    width: 100%;
+    max-width: 380px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    padding: 1.5rem;
+    box-shadow: var(--sombra-suave);
+    background: #ffffff6e;
+}
+
+.tarjeta-registro form,
+.tarjeta-login form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.tarjeta-registro input,
+.tarjeta-login input {
+  padding: 0.65rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+}
+
+.tarjeta-registro button,
+.tarjeta-login button {
+  padding: 0.7rem;
+  border-radius: 8px;
+  background: var(--color-primario);
+  color: white;
+  font-weight: 600;
+}
+
+.enlace-registro { text-align: center; margin-top: 1rem; font-size: 0.9rem; }
+.enlace-registro a { color: var(--color-primario); font-weight: 600; }
+.mensaje-error { color: var(--color-error); font-size: 0.85rem; }
+
+.tarjeta-login h2 {
+  color: var(--color-primario-oscuro);
+  text-align: center;
+}
+
+.tarjeta-login input:focus {
+  outline: none;
+  border-color: var(--color-acento-azul);
+  box-shadow: 0 0 0 3px rgba(58, 168, 255, 0.15);
+}

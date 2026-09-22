@@ -1,0 +1,11 @@
+
+.tarjeta-registro h2 {
+  color: var(--color-primario-oscuro);
+  text-align: center;
+}
+
+.tarjeta-registro input:focus {
+  outline: none;
+  border-color: var(--color-secundario);
+  box-shadow: 0 0 0 3px rgba(255, 111, 156, 0.15);
+}
