@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
@@ -68,3 +69,7 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 ### `npm run build` fails to minify
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+=======
+# Desarrollo_WEB_Backend_Proyecto
+Aplicacion creada con el propósito de mejorar la organización y el autocuidado de los usuarios mediante una plataforma digital que permite registrar hábitos saludables, monitorear el progreso personal y fomentar la motivación a través de un sistema de gamificación y recompensas.
+>>>>>>> 655afd5935fe63b560c835fe8a911c17535cb288
