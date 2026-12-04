@@ -1,0 +1,88 @@
+.contenedor-registro,
+.contenedor-login {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+.logo-formulario {
+  display: block;
+  margin: 0 auto 1rem;
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+filter: drop-shadow(0 0 10px rgba(78, 227, 171, 0.35));
+}
+.tarjeta-registro,
+.tarjeta-login {
+    width: 100%;
+    max-width: 420px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    padding: 2rem;
+    box-shadow: var(--sombra-media);
+    background: rgba(19, 38, 58, 0.95);
+    backdrop-filter: blur(10px);
+}
+.tarjeta-registro h2,
+.tarjeta-login h2 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(
+    90deg,
+    var(--color-primario-claro),
+    var(--color-acento-azul-claro)
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tarjeta-registro form,
+.tarjeta-login form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.tarjeta-registro input,
+.tarjeta-login input {
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+  border-radius: 10px;
+  padding: 0.85rem;
+}
+
+.tarjeta-registro input::placeholder,
+.tarjeta-login input::placeholder {
+  color: var(--color-texto-suave);
+}
+
+.tarjeta-registro button,
+.tarjeta-login button {
+  background: linear-gradient(
+    135deg,
+    var(--color-primario),
+    var(--color-acento-azul)
+  );
+  min-height: 52px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.enlace-registro { text-align: center; margin-top: 1rem; font-size: 0.9rem; }
+.enlace-registro a { color: var(--color-primario); }
+.mensaje-error { color: var(--color-error); font-size: 0.85rem; }
+
+.tarjeta-login h2 {
+  color: var(--color-primario-oscuro);
+  text-align: center;
+}
+
+.tarjeta-login input:focus {
+  outline: none;
+  border-color: var(--color-acento-azul);
+  box-shadow: 0 0 0 3px rgba(58, 168, 255, 0.15);
+}

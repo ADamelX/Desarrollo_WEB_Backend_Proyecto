@@ -1,0 +1,323 @@
+
+.lg-pagina {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* ================= ENCABEZADO ================= */
+.lg-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  justify-items: center;
+  text-align: center;
+  padding: 2rem 1.25rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(78, 227, 171, 0.35);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(78, 227, 171, 0.2), transparent 50%),
+    radial-gradient(circle at 90% 80%, rgba(255, 111, 156, 0.18), transparent 50%),
+    linear-gradient(160deg, #0f1f2e, #12303a 60%, #2b1a3a);
+  box-shadow: var(--sombra-media);
+}
+
+.lg-hero-trofeo img {
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 22px rgba(242, 184, 75, 0.6));
+  animation: lg-flotar 4s ease-in-out infinite;
+}
+
+@keyframes lg-flotar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.lg-hero-info { width: 100%; }
+
+.lg-etiqueta {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--color-primario-claro);
+}
+
+.lg-hero h1 { color: white; font-size: 2rem; margin: 0.2rem 0 1rem; }
+
+.lg-xp {
+  height: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.lg-xp-relleno {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--color-primario-claro), var(--color-acento-azul), var(--color-secundario));
+  box-shadow: 0 0 14px rgba(78, 227, 171, 0.7);
+  transition: width 0.8s ease;
+}
+
+.lg-xp-texto { margin-top: 0.5rem; font-size: 0.9rem; color: var(--color-texto-suave); }
+
+.lg-proximo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.9rem 1.5rem;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.lg-proximo small { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-texto-suave); }
+.lg-proximo strong { color: white; }
+.lg-proximo span { font-size: 0.85rem; color: var(--color-primario-claro); font-weight: 600; }
+
+/* ================= FILTROS ================= */
+.lg-filtros {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.lg-filtro {
+  padding: 0.5rem 1.3rem;
+  border-radius: 999px;
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  color: var(--color-texto-suave);
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.lg-filtro:hover { color: white; }
+
+.lg-filtro.activo {
+  background: linear-gradient(135deg, var(--color-primario), var(--color-acento-azul));
+  border-color: transparent;
+  color: white;
+  box-shadow: 0 0 14px rgba(22, 169, 123, 0.4);
+}
+
+/* ================= MEDALLAS ================= */
+.lg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.9rem;
+}
+
+.lg-tarjeta {
+  --neon: var(--color-primario-claro);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 1.5rem 0.8rem 1.25rem;
+  text-align: center;
+  color: var(--color-texto);
+  background: var(--color-tarjeta);
+  border: 1.5px solid var(--color-borde);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lg-tarjeta.ganada {
+  border-color: var(--neon);
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.07), transparent 60%), var(--color-tarjeta);
+  box-shadow: 0 0 24px -8px var(--neon);
+}
+
+.lg-tarjeta:hover { transform: translateY(-6px); box-shadow: 0 10px 28px -6px var(--neon); }
+
+.lg-tarjeta h3 { color: white; font-size: 1rem; }
+.lg-tarjeta p { font-size: 0.82rem; color: var(--color-texto-suave); line-height: 1.4; }
+
+.lg-estado {
+  margin-top: auto;
+  padding: 0.3rem 1rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-primario-claro);
+  border: 1px solid var(--color-primario);
+  background: rgba(22, 169, 123, 0.14);
+}
+
+.lg-progreso { margin-top: auto; width: 100%; display: flex; flex-direction: column; gap: 0.35rem; }
+
+.lg-barra {
+  height: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.lg-barra-relleno {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--color-acento-azul), var(--color-primario-claro));
+  transition: width 0.5s ease;
+}
+
+.lg-progreso small { font-size: 0.75rem; color: var(--color-texto-suave); }
+
+.lg-vacio { text-align: center; color: var(--color-texto-suave); padding: 2rem 0; }
+
+/* ================= INSIGNIA HEXAGONAL ================= */
+.lg-insignia-caja {
+  --neon: var(--color-primario-claro);
+  position: relative;
+  width: 104px;
+  aspect-ratio: 0.866; /* proporción de un hexágono regular */
+  filter: drop-shadow(0 0 12px var(--neon));
+  transition: transform 0.25s ease;
+}
+
+.lg-tarjeta:hover .lg-insignia-caja { transform: scale(1.08) rotate(-3deg); }
+
+.lg-insignia-caja.ganada { animation: lg-latido 3s ease-in-out infinite; }
+
+@keyframes lg-latido {
+  0%, 100% { filter: drop-shadow(0 0 8px var(--neon)); }
+  50% { filter: drop-shadow(0 0 20px var(--neon)); }
+}
+
+/* Dos hexágonos: el de afuera hace de borde de color, el de adentro de fondo */
+.lg-insignia,
+.lg-insignia-int {
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+}
+
+.lg-insignia {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, var(--neon), rgba(255, 255, 255, 0.35));
+}
+
+.lg-insignia-int {
+  position: absolute;
+  inset: 4px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 25%, #23415c, #0c1826 75%);
+}
+
+.lg-insignia-int img {
+  width: 64%;
+  height: 64%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px var(--neon));
+}
+
+.lg-insignia-int span { font-size: 2.8rem; line-height: 1; }
+
+/* Bloqueada: apagada y en gris */
+.lg-insignia-caja.bloqueada { filter: none; opacity: 0.75; }
+.lg-insignia-caja.bloqueada .lg-insignia { background: linear-gradient(160deg, #56677a, #2a3744); }
+.lg-insignia-caja.bloqueada img,
+.lg-insignia-caja.bloqueada span { filter: grayscale(1); opacity: 0.5; }
+
+.lg-candado {
+  position: absolute;
+  right: -6px;
+  bottom: 8%;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+}
+
+/* ================= VENTANA DE DETALLE ================= */
+.lg-modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.75);
+  animation: lg-aparecer 0.2s ease;
+}
+
+.lg-modal {
+  --neon: var(--color-primario-claro);
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 2rem 1.5rem 1.75rem;
+  text-align: center;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.08), transparent 60%), var(--color-tarjeta);
+  border: 1.5px solid var(--neon);
+  border-radius: 22px;
+  box-shadow: 0 0 40px -6px var(--neon);
+  animation: lg-aparecer 0.25s ease;
+}
+
+.lg-modal h2 { color: white; font-size: 1.5rem; margin: 0; }
+.lg-modal p { color: var(--color-texto-suave); }
+
+.lg-modal-cerrar {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+}
+
+.lg-modal-cerrar:hover { background: var(--color-secundario); color: white; }
+
+.lg-insignia-caja.grande { width: 170px; margin-bottom: 0.4rem; }
+.lg-insignia-caja.grande .lg-insignia-int span { font-size: 4.8rem; }
+.lg-insignia-caja.grande .lg-candado { width: 40px; height: 40px; font-size: 1.1rem; }
+
+@keyframes lg-aparecer {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ================= PANTALLAS GRANDES ================= */
+@media (min-width: 769px) {
+  .lg-pagina { padding: 2.5rem 1.5rem 4rem; }
+
+  .lg-hero {
+    grid-template-columns: auto 1fr auto;
+    gap: 2.5rem;
+    justify-items: stretch;
+    align-items: center;
+    text-align: left;
+    padding: 2.5rem 3rem;
+  }
+
+  .lg-hero-trofeo img { width: 180px; height: 180px; }
+  .lg-hero h1 { font-size: 2.8rem; }
+  .lg-proximo { padding: 1.1rem 1.75rem; }
+
+  .lg-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.25rem; }
+  .lg-tarjeta { padding: 2rem 1.25rem 1.5rem; }
+  .lg-insignia-caja { width: 128px; }
+  .lg-insignia-int span { font-size: 3.4rem; }
+  .lg-tarjeta h3 { font-size: 1.1rem; }
+  .lg-tarjeta p { font-size: 0.88rem; }
+}

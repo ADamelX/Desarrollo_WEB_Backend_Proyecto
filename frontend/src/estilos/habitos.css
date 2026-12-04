@@ -1,0 +1,366 @@
+
+.texto-ayuda {
+  font-size: 0.9rem;
+  color: var(--color-texto-suave);
+  margin: 0.25rem 0 1.1rem;
+}
+
+.hab-seccion { margin-bottom: 2rem; }
+
+.hab-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--color-primario-oscuro);
+  font-size: 1.35rem;
+  margin-bottom: 0.15rem;
+}
+
+.hab-contador {
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--color-primario);
+  color: white;
+  padding: 0.1rem 0.7rem;
+  border-radius: 20px;
+}
+
+/* ================= CATÁLOGO DE PREDETERMINADOS ================= */
+.hab-catalogo {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.hab-pred {
+  --neon: var(--color-primario-claro); 
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1.1rem 0.75rem 1.25rem;
+  text-align: center;
+  background: var(--color-tarjeta);
+  border: 1.5px solid var(--neon);
+  border-radius: 18px;
+  box-shadow: 0 0 18px -4px var(--neon);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Resplandor del color neón desde arriba */
+.hab-pred::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, var(--neon), transparent 65%);
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.hab-pred > * { position: relative; }
+
+.hab-pred:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 28px -2px var(--neon);
+}
+
+.hab-pred-media { height: 84px; display: grid; place-items: center; }
+
+.hab-pred-media img {
+  max-height: 84px;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px var(--neon));
+}
+
+.hab-pred-media span {
+  font-size: 3.2rem;
+  filter: drop-shadow(0 0 10px var(--neon));
+}
+
+.hab-pred h4 { color: white; font-size: 1rem; margin-top: 0.4rem; }
+.hab-pred p { font-size: 0.8rem; color: var(--color-texto-suave); }
+
+.hab-btn-neon {
+  margin-top: 0.7rem;
+  width: 100%;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: var(--neon);
+  color: #04121b;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 0 14px -2px var(--neon);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.hab-btn-neon:hover { transform: scale(1.05); filter: brightness(1.12); }
+
+.hab-pill-activo {
+  margin-top: 0.7rem;
+  padding: 0.35rem 1.1rem;
+  border-radius: 999px;
+  background: var(--color-primario);
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ================= PANELES Y FORMULARIOS ================= */
+.hab-panel {
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-borde);
+  padding: 1.5rem 1.25rem;
+  box-shadow: var(--sombra-suave);
+}
+
+.hab-panel-neon {
+  border: 1.5px solid var(--color-primario-claro);
+  box-shadow: 0 0 22px -4px var(--color-primario-claro);
+}
+
+.hab-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+.hab-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.hab-form input,
+.hab-form select {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 10px;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font-family: inherit;
+  font-weight: 400;
+}
+
+.hab-form input:focus,
+.hab-form select:focus {
+  outline: none;
+  border-color: var(--color-primario-claro);
+  box-shadow: 0 0 0 3px rgba(78, 227, 171, 0.2);
+}
+
+.hab-nota, .hab-error, .hab-btn-grande { grid-column: 1 / -1; }
+.hab-nota { font-size: 0.85rem; color: var(--color-texto-suave); }
+.hab-error { font-size: 0.85rem; color: var(--color-error); }
+
+/* Botón grande en degradado */
+.hab-btn-grande {
+  padding: 0.85rem 1rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-primario), var(--color-acento-azul));
+  color: white;
+  font-weight: 700;
+  box-shadow: 0 0 18px rgba(22, 169, 123, 0.4);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.hab-btn-grande:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.hab-btn-grande:active { transform: scale(0.98); }
+
+/* ================= HÁBITOS ACTIVOS ================= */
+.hab-lista { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 1rem; }
+
+.hab-activo {
+  --neon: var(--color-primario-claro);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.1rem;
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-left: 4px solid var(--neon);
+  border-radius: var(--radio-borde);
+  transition: box-shadow 0.2s ease;
+}
+
+.hab-activo.completo { box-shadow: 0 0 20px -4px var(--neon); }
+
+.hab-activo > .hab-btn-eliminar { grid-column: 1 / -1; justify-self: end; }
+
+/* Círculo con la imagen o el emoji del hábito */
+.hab-media {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid var(--neon);
+  box-shadow: 0 0 14px -3px var(--neon);
+}
+
+.hab-media img { width: 54px; height: 54px; object-fit: contain; }
+.hab-media span { font-size: 2rem; }
+
+.hab-activo-info { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.hab-activo-info h3 { color: white; font-size: 1.1rem; }
+.hab-racha { font-size: 0.85rem; color: #ffb347; }
+
+.hab-chip-ok {
+  align-self: flex-start;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.7rem;
+  border-radius: 20px;
+  color: var(--color-primario-claro);
+  border: 1px solid var(--color-primario);
+  background: rgba(22, 169, 123, 0.12);
+}
+
+/* Vasos de agua: los que faltan brillan, los tomados se apagan */
+.vasos { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.vaso {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-acento-azul);
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 10px rgba(58, 168, 255, 0.45);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.vaso:hover:not(:disabled) { transform: scale(1.15); }
+
+.vaso-tomado {
+  background: var(--color-superficie);
+  box-shadow: none;
+  opacity: 0.4;
+}
+
+/* Barra de progreso (hábitos con meta y medicación) */
+.hab-progreso { display: flex; align-items: center; gap: 0.7rem; }
+
+.hab-barra {
+  flex: 1;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.hab-barra-relleno {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--color-primario-claro), var(--color-acento-azul));
+  transition: width 0.4s ease;
+}
+
+.hab-progreso small { color: var(--color-texto-suave); white-space: nowrap; }
+
+.hab-btn-mas {
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: var(--color-primario);
+  color: white;
+  font-weight: 700;
+  font-size: 0.8rem;
+  box-shadow: 0 0 10px rgba(22, 169, 123, 0.4);
+  transition: transform 0.15s ease;
+}
+
+.hab-btn-mas:hover { transform: scale(1.08); }
+
+/* Botón eliminar */
+.hab-btn-eliminar {
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-error);
+  background: rgba(255, 107, 129, 0.08);
+  border: 1px solid rgba(255, 107, 129, 0.45);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.hab-btn-eliminar:hover { background: var(--color-error); color: white; }
+
+/* ================= MEDICACIÓN ================= */
+.hab-lista-med { margin-top: 1.5rem; }
+
+.hab-med {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.1rem;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--color-borde);
+  border-left: 4px solid var(--color-acento-azul);
+  border-radius: var(--radio-borde);
+}
+
+.hab-med.completo { border-left-color: var(--color-primario); }
+
+.hab-med-img { width: 60px; height: 60px; object-fit: contain; }
+
+.hab-med-info { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.hab-med-info h3 { color: white; font-size: 1.1rem; }
+.hab-med-info p { font-size: 0.85rem; color: var(--color-texto-suave); }
+.hab-marca { font-size: 0.85rem; font-weight: 400; color: var(--color-texto-suave); }
+
+.hab-med-acciones {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.hab-btn-tomada {
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: white;
+  background: linear-gradient(90deg, var(--color-acento-azul), var(--color-primario));
+  box-shadow: 0 0 12px rgba(22, 169, 123, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.hab-btn-tomada:hover:not(:disabled) { transform: scale(1.05); filter: brightness(1.1); }
+.hab-btn-tomada:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+/* ================= ESTADO VACÍO ================= */
+.hab-vacio {
+  text-align: center;
+  padding: 1.75rem 1rem;
+  margin-top: 1rem;
+  color: var(--color-texto-suave);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio-borde);
+}
+
+.hab-vacio span { display: block; font-size: 2.2rem; margin-bottom: 0.4rem; }
+
+/* ================= PANTALLAS GRANDES ================= */
+@media (min-width: 769px) {
+  .hab-catalogo { grid-template-columns: repeat(4, 1fr); }
+  .hab-form { grid-template-columns: 1fr 1fr; }
+  .hab-panel { padding: 1.75rem; }
+
+  .hab-activo { grid-template-columns: auto 1fr auto; }
+  .hab-activo > .hab-btn-eliminar { grid-column: auto; justify-self: auto; }
+
+  .hab-med { grid-template-columns: auto 1fr auto; }
+  .hab-med-acciones { grid-column: auto; flex-direction: column; justify-content: center; }
+}

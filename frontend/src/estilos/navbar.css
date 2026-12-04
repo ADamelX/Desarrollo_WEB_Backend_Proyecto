@@ -1,0 +1,69 @@
+.navbar { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid var(--color-borde); }
+.navbar-logo { font-weight: 700; font-size: 1.1rem; }
+.navbar-links { display: flex; align-items: center; gap: 1rem; }
+.navbar-perfil { display: flex; align-items: center; gap: 0.4rem; }
+.avatar-navbar { width: 28px; height: 28px; border-radius: 50%; background: var(--color-primario); color: white; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+.btn-salir { background: none; color: var(--color-texto-suave); }
+
+.navbar {
+  background: white;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+}
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.logo-imagen {
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  max-width: 50px;
+  object-fit: contain;
+}
+
+.logo-texto {
+  display: flex;
+  align-items: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.logo-vita {
+  color: #2fe0a3;
+}
+
+.logo-habits {
+  color: #3aa8ff;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.navbar-links a {
+  transition: color 0.15s ease;
+}
+.navbar-links a:hover {
+  color: var(--color-primario);
+}
+
+.btn-registro {
+  color: var(--color-primario) !important;
+  font-weight: 600;
+}
+
+.btn-login {
+  background:var(--color-primario);
+  color: white !important;
+  padding: 0.5rem 1.1rem;
+  border-radius: 20px;
+}
