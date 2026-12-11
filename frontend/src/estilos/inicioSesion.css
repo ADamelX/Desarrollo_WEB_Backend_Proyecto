@@ -86,3 +86,45 @@ filter: drop-shadow(0 0 10px rgba(78, 227, 171, 0.35));
   border-color: var(--color-acento-azul);
   box-shadow: 0 0 0 3px rgba(58, 168, 255, 0.15);
 }
+.aviso {
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.aviso-error {
+  background: rgba(255, 107, 107, 0.15);
+  border: 1px solid #ff6b6b;
+  color: #ff9b9b;
+  animation: temblor 0.35s;
+}
+.aviso-ok {
+  background: rgba(78, 227, 138, 0.15);
+  border: 1px solid #4ee38a;
+  color: #4ee38a;
+}
+.captcha-pregunta { text-align: center; font-weight: 600; }
+
+@keyframes temblor {
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+  
+}.medidor-barra {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.medidor-barra span {
+  display: block;
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.medidor small { color: var(--color-texto-suave); }
+
+.medidor-debil .medidor-barra span { width: 33%; background: #ff6b6b; }
+.medidor-intermedio .medidor-barra span { width: 66%; background: #ffb347; }
+.medidor-fuerte .medidor-barra span { width: 100%; background: #4ee38a; }

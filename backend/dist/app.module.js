@@ -7,6 +7,10 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
+import { AuthModule } from './auth/auth.module.js';
+import { LogsModule } from './logs/logs.module.js';
+import { MedicamentosModule } from './medicamentos/medicamentos.module.js';
+import { HabitosModule } from './habitos/habitos.module.js';
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
@@ -22,6 +26,10 @@ AppModule = __decorate([
                 synchronize: true,
             }),
             UsuariosModule,
+            AuthModule,
+            LogsModule,
+            MedicamentosModule,
+            HabitosModule,
         ],
         controllers: [],
         providers: [],

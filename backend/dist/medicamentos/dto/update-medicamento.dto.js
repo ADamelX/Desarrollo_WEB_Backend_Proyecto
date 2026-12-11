@@ -1,0 +1,5 @@
+import { PartialType } from '@nestjs/mapped-types';
+import { CreateMedicamentoDto } from './create-medicamento.dto.js';
+export class UpdateMedicamentoDto extends PartialType(CreateMedicamentoDto) {
+}
+//# sourceMappingURL=update-medicamento.dto.js.map

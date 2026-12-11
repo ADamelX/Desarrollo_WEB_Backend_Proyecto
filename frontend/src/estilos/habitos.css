@@ -364,3 +364,24 @@
   .hab-med { grid-template-columns: auto 1fr auto; }
   .hab-med-acciones { grid-column: auto; flex-direction: column; justify-content: center; }
 }
+/* Aviso cuando el servidor devuelve un error */
+.hab-aviso-api {
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 10px;
+  background: rgba(255, 107, 107, 0.15);
+  border: 1px solid #ff6b6b;
+  color: #ff9b9b;
+  font-size: 0.9rem;
+}
+
+/* Botón de texto "Cambiar meta" */
+.hab-btn-editar {
+  align-self: flex-start;
+  padding: 0;
+  background: none;
+  color: var(--color-primario-claro);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: underline;
+}

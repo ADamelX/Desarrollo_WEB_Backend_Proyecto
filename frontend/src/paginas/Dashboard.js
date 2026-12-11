@@ -1,23 +1,18 @@
-
-import { useState, useEffect } from "react";
+// src/paginas/Dashboard.js
 import { Link } from "react-router-dom";
 import { construirCatalogoLogros } from "./Logros";
+import { HABITOS_PREDETERMINADOS } from "./Habitos";
 import { obtenerUsuario } from "../Usuario";
+import api, { mensajeError } from "../api";
+import { useDatos } from "../useDatos";
+import "../estilos/dashboard.css";
 import aguaImg from "../imagenes/agua.png";
 import pastillasImg from "../imagenes/pastillas.png";
-import { HABITOS_PREDETERMINADOS } from "./Habitos";
 import trofeoImg from "../imagenes/trofeo.png";
-import "../estilos/dashboard.css";
 
-const CLAVE_HABITOS = "vitahabits_habitos";
-const CLAVE_MEDICAMENTOS = "vitahabits_medicamentos";
-
-// Fecha local 
+// Fecha local AAAA-MM-DD
 const aFechaLocal = (fecha) => fecha.toLocaleDateString("en-CA");
 const hoyISO = () => aFechaLocal(new Date());
-
-const diasEntre = (fechaA, fechaB) =>
-  Math.round((new Date(fechaB) - new Date(fechaA)) / (1000 * 60 * 60 * 24));
 
 const FRASES = [
   "La consistencia es la clave del éxito a largo plazo.",
@@ -27,32 +22,20 @@ const FRASES = [
   "Cuidarte es la mejor inversión que puedes hacer.",
 ];
 
-//reinicia el progreso del día y rompe la racha si pasaron días sin cumplir
-function actualizarRachaAlCargar(habito) {
-  if (!habito.ultimaFechaCompletado) return { ...habito, completadoHoy: false };
-  const dias = diasEntre(habito.ultimaFechaCompletado, hoyISO());
-  if (dias === 0) return { ...habito, completadoHoy: true };
-  if (dias === 1) return { ...habito, completadoHoy: false, progreso: 0 };
-  return { ...habito, completadoHoy: false, progreso: 0, racha: 0 };
-}
-
-function cargarHabitos() {
-  const datos = localStorage.getItem(CLAVE_HABITOS);
-  return (datos ? JSON.parse(datos) : []).map(actualizarRachaAlCargar);
-}
-
-function cargarMedicamentos() {
-  const datos = localStorage.getItem(CLAVE_MEDICAMENTOS);
-  return datos ? JSON.parse(datos) : [];
-}
+// Saludo según la hora del día
+const saludoSegunHora = () => {
+  const hora = new Date().getHours();
+  if (hora < 12) return "Buenos días";
+  if (hora < 19) return "Buenas tardes";
+  return "Buenas noches";
+};
 
 // Cuántas veces se marcó un hábito hoy
-const progresoDeHoy = (h) =>
-  h.historial ? h.historial.filter((f) => f === hoyISO()).length : h.progreso;
+const progresoDeHoy = (h) => h.historial.filter((f) => f === hoyISO()).length;
 
 // Medicación: tomas de hoy y dosis que le tocan por día
 const tomasDeHoy = (m) =>
-  (m.historialTomas || []).filter((t) => aFechaLocal(new Date(t)) === hoyISO()).length;
+  m.historialTomas.filter((t) => aFechaLocal(new Date(t)) === hoyISO()).length;
 const dosisPorDia = (m) => Math.max(1, Math.round(24 / m.frecuenciaHoras));
 
 // Los últimos 7 días, de más antiguo a hoy
@@ -65,68 +48,35 @@ const ultimos7Dias = () =>
       etiqueta: dia.toLocaleDateString("es", { weekday: "short" }).replace(".", ""),
     };
   });
-const saludoSegunHora = () => {
-  const hora = new Date().getHours();
-  if (hora < 12) return "Buenos días";
-  if (hora < 19) return "Buenas tardes";
-  return "Buenas noches";
-};
+
 function Dashboard() {
   const usuario = obtenerUsuario();
-  const [habitos, setHabitos] = useState(cargarHabitos);
-  const [medicamentos, setMedicamentos] = useState(cargarMedicamentos);
+  const { habitos, medicamentos, recargar } = useDatos();
 
-  useEffect(() => {
-    localStorage.setItem(CLAVE_HABITOS, JSON.stringify(habitos));
-  }, [habitos]);
-
-  useEffect(() => {
-    localStorage.setItem(CLAVE_MEDICAMENTOS, JSON.stringify(medicamentos));
-  }, [medicamentos]);
-
-  // ---------- Acciones ----------
-  const incrementarProgreso = (id) => {
-    setHabitos(
-      habitos.map((h) => {
-        if (h.id !== id) return h;
-        const historial = h.historial || [];
-        const progresoHoy = historial.filter((f) => f === hoyISO()).length;
-        if (progresoHoy >= h.meta) return h;
-
-        const nuevoProgreso = progresoHoy + 1;
-        const seCompletaAhora = nuevoProgreso >= h.meta && !h.completadoHoy;
-
-        return {
-          ...h,
-          historial: [...historial, hoyISO()],
-          progreso: nuevoProgreso,
-          completadoHoy: seCompletaAhora ? true : h.completadoHoy,
-          racha: seCompletaAhora ? h.racha + 1 : h.racha,
-          mejorRacha: seCompletaAhora ? Math.max(h.mejorRacha, h.racha + 1) : h.mejorRacha,
-          ultimaFechaCompletado: seCompletaAhora ? hoyISO() : h.ultimaFechaCompletado,
-        };
-      })
-    );
+  // ---------- Acciones (llaman al backend y recargan) ----------
+  const incrementarProgreso = async (id) => {
+    try {
+      await api.post(`/habitos/${id}/marcar`, { fecha: hoyISO() });
+      await recargar();
+    } catch (e) {
+      alert(mensajeError(e));
+    }
   };
 
-  const marcarPastillaTomada = (id) => {
-    setMedicamentos(
-      medicamentos.map((m) =>
-        m.id === id && m.pastillasRestantes > 0
-          ? {
-              ...m,
-              pastillasRestantes: m.pastillasRestantes - 1,
-              historialTomas: [...(m.historialTomas || []), new Date().toISOString()],
-            }
-          : m
-      )
-    );
+  const marcarPastillaTomada = async (id) => {
+    try {
+      await api.post(`/medicamentos/${id}/tomar`);
+      await recargar();
+    } catch (e) {
+      alert(mensajeError(e));
+    }
   };
 
   // ---------- Datos calculados para mostrar ----------
   const habitoAgua = habitos.find((h) => h.clave === "agua");
   const otrosHabitos = habitos.filter((h) => h.clave !== "agua");
   const medicamentosActivos = medicamentos.filter((m) => m.pastillasRestantes > 0);
+
   const pendientes = habitos.filter((h) => progresoDeHoy(h) < h.meta).length;
 
   // Racha: la mejor racha actual entre tus hábitos y cuánto falta para la siguiente medalla
@@ -137,13 +87,12 @@ function Dashboard() {
   // Gráfico semanal: acciones registradas por día (hábitos + tomas de medicación)
   const datosSemana = ultimos7Dias().map((dia) => {
     const deHabitos = habitos.reduce(
-      (total, h) => total + (h.historial || []).filter((f) => f === dia.fecha).length,
+      (total, h) => total + h.historial.filter((f) => f === dia.fecha).length,
       0
     );
     const deMedicacion = medicamentos.reduce(
       (total, m) =>
-        total +
-        (m.historialTomas || []).filter((t) => aFechaLocal(new Date(t)) === dia.fecha).length,
+        total + m.historialTomas.filter((t) => aFechaLocal(new Date(t)) === dia.fecha).length,
       0
     );
     return { ...dia, total: deHabitos + deMedicacion };
@@ -414,11 +363,6 @@ function Dashboard() {
           <Link to="/logros" className="enlace-dash enlace-rosa">Ver todos los logros →</Link>
         </section>
 
-        {/* ---------- Mensaje inspirador ---------- */}
-        <section className="panel panel-ancho panel-cita">
-          <h3>Mensaje del día</h3>
-          <p className="cita">“{frase}” 🌱</p>
-        </section>
       </div>
     </div>
   );

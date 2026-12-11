@@ -16,4 +16,9 @@ export declare class UsuariosService {
     }>;
     update(id: number, updateUsuarioDto: UpdateUsuarioDto): Promise<Usuario>;
     remove(id: number): Promise<object>;
+    findParaLogin(correo: string): Promise<Usuario | null>;
+    guardarIntentos(id: number, intentosFallidos: number, bloqueadoHasta: Date | null): Promise<void>;
+    guardarTokenRecuperacion(id: number, tokenHash: string | null, expira: Date | null): Promise<void>;
+    findPorToken(tokenHash: string): Promise<Usuario | null>;
+    cambiarContrasena(id: number, contrasena: string): Promise<void>;
 }

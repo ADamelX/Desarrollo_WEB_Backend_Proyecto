@@ -73,6 +73,40 @@ let UsuariosService = class UsuariosService {
         await this.repositorio.save(usuario);
         return { mensaje: 'Usuario eliminado' };
     }
+    findParaLogin(correo) {
+        return this.repositorio.findOne({
+            where: { correo: correo.trim().toLowerCase(), activo: true },
+            select: {
+                id: true, nombre: true, correo: true, rol: true,
+                contrasena: true, intentosFallidos: true, bloqueadoHasta: true,
+            },
+        });
+    }
+    async guardarIntentos(id, intentosFallidos, bloqueadoHasta) {
+        await this.repositorio.update(id, { intentosFallidos, bloqueadoHasta });
+    }
+    async guardarTokenRecuperacion(id, tokenHash, expira) {
+        await this.repositorio.update(id, { tokenRecuperacion: tokenHash, tokenExpira: expira });
+    }
+    findPorToken(tokenHash) {
+        return this.repositorio.findOne({
+            where: { tokenRecuperacion: tokenHash, activo: true },
+            select: { id: true, correo: true, tokenExpira: true },
+        });
+    }
+    async cambiarContrasena(id, contrasena) {
+        if (this.nivelContrasena(contrasena) === 'débil') {
+            throw new BadRequestException('La contraseña es débil. Usa mayúsculas, minúsculas, números y símbolos.');
+        }
+        const hash = await bcrypt.hash(contrasena, 10);
+        await this.repositorio.update(id, {
+            contrasena: hash,
+            intentosFallidos: 0,
+            bloqueadoHasta: null,
+            tokenRecuperacion: null,
+            tokenExpira: null,
+        });
+    }
 };
 UsuariosService = __decorate([
     Injectable(),

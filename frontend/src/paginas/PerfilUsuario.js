@@ -6,9 +6,8 @@ import { construirCatalogoLogros } from "./Logros";
 import trofeoImg from "../imagenes/trofeo.png";
 import montaniaImg from "../imagenes/mountain.png";
 import "../estilos/perfil.css";
+import { useDatos } from "../useDatos";
 
-const CLAVE_HABITOS = "vitahabits_habitos";
-const CLAVE_MEDICAMENTOS = "vitahabits_medicamentos";
 
 // Fecha local AAAA-MM-DD (igual que en Habitos.js y Dashboard.js)
 const aFechaLocal = (fecha) => fecha.toLocaleDateString("en-CA");
@@ -16,16 +15,6 @@ const hoyISO = () => aFechaLocal(new Date());
 
 const diasEntre = (fechaA, fechaB) =>
   Math.round((new Date(fechaB) - new Date(fechaA)) / (1000 * 60 * 60 * 24));
-
-function cargarHabitos() {
-  const datos = localStorage.getItem(CLAVE_HABITOS);
-  return datos ? JSON.parse(datos) : [];
-}
-
-function cargarMedicamentos() {
-  const datos = localStorage.getItem(CLAVE_MEDICAMENTOS);
-  return datos ? JSON.parse(datos) : [];
-}
 
 // Veces que se marcó un hábito / se tomó un medicamento en una fecha
 const registrosDelDia = (h, fecha) => (h.historial || []).filter((f) => f === fecha).length;
@@ -63,7 +52,7 @@ function PerfilUsuario() {
     const hoy = new Date();
     return new Date(hoy.getFullYear(), hoy.getMonth(), 1);
   });
-
+  const { habitos, medicamentos } = useDatos();
   if (!usuario) {
     return (
       <div className="perfil">
@@ -73,9 +62,8 @@ function PerfilUsuario() {
       </div>
     );
   }
+const creadoEl = (h) => aFechaLocal(new Date(h.creadoEn));
 
-  const habitos = cargarHabitos();
-  const medicamentos = cargarMedicamentos();
 
   // ---------- Cálculo de un día: cuántos hábitos había y cuántos se cumplieron ----------
   const datosDelDia = (fecha) => {

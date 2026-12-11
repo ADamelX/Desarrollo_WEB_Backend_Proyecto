@@ -20,10 +20,26 @@ export class Usuario {
   @Column({ length: 20, default: 'usuario' })
   rol: string; // 'usuario' o 'admin' (permisos)
 
+  // Control de intentos de inicio de sesión
+  @Column({ default: 0 })
+  intentosFallidos: number;
+
+  @Column({ type: 'datetime', nullable: true })
+  bloqueadoHasta: Date | null;
+  
+    // Recuperación de contraseña (se guarda el hash del token, no el token)
+  @Column({ type: 'varchar', length: 64, nullable: true, select: false })
+  tokenRecuperacion: string | null;
+
+  @Column({ type: 'datetime', nullable: true, select: false })
+  tokenExpira: Date | null;
+
   // Eliminación lógica: el registro no se borra, solo se marca como inactivo
   @Column({ default: true })
   activo: boolean;
 
   @CreateDateColumn()
   creadoEn: Date;
+  
+
 }

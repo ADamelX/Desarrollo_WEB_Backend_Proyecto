@@ -1,77 +1,32 @@
-
+// src/paginas/Habitos.js
 import { useState, useEffect } from "react";
+import api, { mensajeError } from "../api";
+import { useDatos } from "../useDatos";
 import "../estilos/habitos.css";
 import aguaImg from "../imagenes/agua.png";
 import pastillasImg from "../imagenes/pastillas.png";
-import correrImg from "../imagenes/correr.png";
-import dormirImg from "../imagenes/dormir.png";
-import meditarImg from "../imagenes/meditar.png";
 import trofeoImg from "../imagenes/trofeo.png";
-
-const CLAVE_HABITOS = "vitahabits_habitos";
-const CLAVE_MEDICAMENTOS = "vitahabits_medicamentos";
 
 // Fecha local AAAA-MM-DD (toISOString usa hora UTC y adelantaría el día por la noche)
 const aFechaLocal = (fecha) => fecha.toLocaleDateString("en-CA");
 const hoyISO = () => aFechaLocal(new Date());
 
-const diasEntre = (fechaA, fechaB) =>
-  Math.round((new Date(fechaB) - new Date(fechaA)) / (1000 * 60 * 60 * 24));
-
 // Catálogo de hábitos predeterminados.
-// "imagen": null muestra el emoji. Para ponerle imagen, la importas arriba y la pones aquí.
-// "color": el color neón de la tarjeta.
+// "imagen": null muestra el emoji. "color": el color neón de la tarjeta.
 export const HABITOS_PREDETERMINADOS = [
   { clave: "agua", nombre: "Tomar agua", icono: "💧", imagen: aguaImg, color: "#3aa8ff", meta: 8, unidad: "vasos" },
-  { clave: "correr", nombre: "Salir a correr", icono: "🏃", imagen: correrImg, color: "#ff8a4c", meta: 1, unidad: "vez" },
-  { clave: "dormir", nombre: "Dormir 8 horas", icono: "😴", imagen: dormirImg, color: "#4ee38a", meta: 1, unidad: "vez" },
-  { clave: "meditar", nombre: "Meditar", icono: "🧘", imagen: meditarImg, color: "#2fd9e8", meta: 1, unidad: "sesión" },
+  { clave: "correr", nombre: "Salir a correr", icono: "🏃", imagen: null, color: "#ff8a4c", meta: 1, unidad: "vez" },
+  { clave: "dormir", nombre: "Dormir 8 horas", icono: "😴", imagen: null, color: "#4ee38a", meta: 1, unidad: "vez" },
+  { clave: "meditar", nombre: "Meditar", icono: "🧘", imagen: null, color: "#2fd9e8", meta: 1, unidad: "sesión" },
 ];
 
-// Reinicia el progreso del día y rompe la racha si pasaron días sin cumplir
-function actualizarRachaAlCargar(habito) {
-  if (!habito.ultimaFechaCompletado) return { ...habito, completadoHoy: false };
-  const dias = diasEntre(habito.ultimaFechaCompletado, hoyISO());
-  if (dias === 0) return { ...habito, completadoHoy: true };
-  if (dias === 1) return { ...habito, completadoHoy: false, progreso: 0 };
-  return { ...habito, completadoHoy: false, progreso: 0, racha: 0 };
-}
-
-function cargarHabitos() {
-  const datos = localStorage.getItem(CLAVE_HABITOS);
-  return (datos ? JSON.parse(datos) : [])
-    .map(actualizarRachaAlCargar)
-    .map((h) => ({ ...h, nombre: h.nombre.replace(/^🎯\s*/, "") }));
-}
-
-function cargarMedicamentos() {
-  const datos = localStorage.getItem(CLAVE_MEDICAMENTOS);
-  return datos ? JSON.parse(datos) : [];
-}
-
-function crearHabito({ nombre, clave, meta, esPersonalizado }) {
-  return {
-    id: Date.now() + Math.random(),
-    nombre,
-    clave: clave || null, // clave del catálogo, o null si es personalizado
-    esPersonalizado,
-    meta: Number(meta),
-    historial: [], // una fecha por cada vez que se marca
-    progreso: 0,
-    racha: 0,
-    mejorRacha: 0,
-    ultimaFechaCompletado: null,
-    completadoHoy: false,
-  };
-}
-
 // Cuántas veces se marcó un hábito hoy
-const progresoDeHoy = (h) =>
-  h.historial ? h.historial.filter((f) => f === hoyISO()).length : h.progreso;
+const progresoDeHoy = (h) => h.historial.filter((f) => f === hoyISO()).length;
 
 function Habitos() {
-  const [habitos, setHabitos] = useState(cargarHabitos);
-  const [medicamentos, setMedicamentos] = useState(cargarMedicamentos);
+  // Los datos vienen del backend (hook propio)
+  const { habitos, medicamentos, error, recargar } = useDatos();
+  const [errorApi, setErrorApi] = useState("");
 
   // Formulario de hábito personalizado
   const [nombreHabito, setNombreHabito] = useState("");
@@ -86,31 +41,35 @@ function Habitos() {
   const [cantidadPastillas, setCantidadPastillas] = useState(10);
   const [errorMed, setErrorMed] = useState("");
 
-  useEffect(() => {
-    localStorage.setItem(CLAVE_HABITOS, JSON.stringify(habitos));
-  }, [habitos]);
-
-  useEffect(() => {
-    localStorage.setItem(CLAVE_MEDICAMENTOS, JSON.stringify(medicamentos));
-  }, [medicamentos]);
+  // Hace una petición al backend y luego vuelve a cargar la lista.
+  // Devuelve true si salió bien.
+  const ejecutar = async (peticion) => {
+    try {
+      await peticion();
+      setErrorApi("");
+      await recargar();
+      return true;
+    } catch (e) {
+      setErrorApi(mensajeError(e));
+      return false;
+    }
+  };
 
   // ---------- Hábitos ----------
   const habitoActivo = (clave) => habitos.find((h) => h.clave === clave);
 
   const activarPredeterminado = (predet) => {
     if (habitoActivo(predet.clave)) return;
-    setHabitos([
-      ...habitos,
-      crearHabito({
+    ejecutar(() =>
+      api.post("/habitos", {
         nombre: `${predet.icono} ${predet.nombre}`,
         clave: predet.clave,
         meta: predet.meta,
-        esPersonalizado: false,
-      }),
-    ]);
+      })
+    );
   };
 
-  const agregarHabitoPersonalizado = (evento) => {
+  const agregarHabitoPersonalizado = async (evento) => {
     evento.preventDefault();
     const meta = Number(metaHabito);
 
@@ -123,49 +82,42 @@ function Habitos() {
       return;
     }
 
-    setHabitos([
-      ...habitos,
-      crearHabito({ nombre: nombreHabito.trim(), meta, esPersonalizado: true }),
-    ]);
-    setNombreHabito("");
-    setMetaHabito(1);
-    setErrorHabito("");
+    const ok = await ejecutar(() => api.post("/habitos", { nombre: nombreHabito.trim(), meta }));
+    if (ok) {
+      setNombreHabito("");
+      setMetaHabito(1);
+      setErrorHabito("");
+    }
   };
 
   const incrementarProgreso = (id) => {
-    setHabitos(
-      habitos.map((h) => {
-        if (h.id !== id) return h;
-        const historial = h.historial || [];
-        const progresoHoy = historial.filter((f) => f === hoyISO()).length;
-        if (progresoHoy >= h.meta) return h;
-
-        const nuevoProgreso = progresoHoy + 1;
-        const seCompletaAhora = nuevoProgreso >= h.meta && !h.completadoHoy;
-
-        return {
-          ...h,
-          historial: [...historial, hoyISO()],
-          progreso: nuevoProgreso,
-          completadoHoy: seCompletaAhora ? true : h.completadoHoy,
-          racha: seCompletaAhora ? h.racha + 1 : h.racha,
-          mejorRacha: seCompletaAhora ? Math.max(h.mejorRacha, h.racha + 1) : h.mejorRacha,
-          ultimaFechaCompletado: seCompletaAhora ? hoyISO() : h.ultimaFechaCompletado,
-        };
-      })
-    );
+    ejecutar(() => api.post(`/habitos/${id}/marcar`, { fecha: hoyISO() }));
   };
 
+  // UPDATE del CRUD: cambia la meta diaria de un hábito
+  const editarMeta = async (habito) => {
+    const texto = window.prompt(`Nueva meta diaria para "${habito.nombre}" (1 a 50):`, habito.meta);
+    if (texto === null) return; // canceló
+
+    const meta = Number(texto);
+    if (!Number.isInteger(meta) || meta < 1 || meta > 50) {
+      setErrorApi("La meta debe ser un número entero entre 1 y 50.");
+      return;
+    }
+    ejecutar(() => api.patch(`/habitos/${habito.id}`, { meta }));
+  };
+
+  // DELETE lógico: el backend solo marca el hábito como inactivo
   const eliminarHabito = (id) => {
     if (!window.confirm("¿Eliminar este hábito?")) return;
-    setHabitos(habitos.filter((h) => h.id !== id));
+    ejecutar(() => api.delete(`/habitos/${id}`));
   };
 
   // ---------- Medicación ----------
   const dosisPorDia = 24 / Number(frecuenciaHoras);
   const duracionEstimadaDias = Math.ceil(Number(cantidadPastillas) / dosisPorDia) || 0;
 
-  const agregarMedicamento = (evento) => {
+  const agregarMedicamento = async (evento) => {
     evento.preventDefault();
     const cantidad = Number(cantidadPastillas);
 
@@ -178,47 +130,31 @@ function Habitos() {
       return;
     }
 
-    const fin = new Date();
-    fin.setDate(fin.getDate() + duracionEstimadaDias);
-
-    setMedicamentos([
-      ...medicamentos,
-      {
-        id: Date.now(),
+    const ok = await ejecutar(() =>
+      api.post("/medicamentos", {
         nombre: nombreMed.trim(),
         marca: marcaMed.trim(),
         frecuenciaHoras: Number(frecuenciaHoras),
         horaRecordatorio: horaMed,
         pastillasTotales: cantidad,
-        pastillasRestantes: cantidad,
         fechaInicio: hoyISO(),
-        fechaFin: aFechaLocal(fin),
-        historialTomas: [],
-      },
-    ]);
-    setNombreMed("");
-    setMarcaMed("");
-    setCantidadPastillas(10);
-    setErrorMed("");
+      })
+    );
+    if (ok) {
+      setNombreMed("");
+      setMarcaMed("");
+      setCantidadPastillas(10);
+      setErrorMed("");
+    }
   };
 
   const marcarPastillaTomada = (id) => {
-    setMedicamentos(
-      medicamentos.map((m) =>
-        m.id === id && m.pastillasRestantes > 0
-          ? {
-              ...m,
-              pastillasRestantes: m.pastillasRestantes - 1,
-              historialTomas: [...(m.historialTomas || []), new Date().toISOString()],
-            }
-          : m
-      )
-    );
+    ejecutar(() => api.post(`/medicamentos/${id}/tomar`));
   };
 
   const eliminarMedicamento = (id) => {
     if (!window.confirm("¿Eliminar este medicamento?")) return;
-    setMedicamentos(medicamentos.filter((m) => m.id !== id));
+    ejecutar(() => api.delete(`/medicamentos/${id}`));
   };
 
   // ---------- Notificaciones de medicación ----------
@@ -247,6 +183,8 @@ function Habitos() {
 
   return (
     <div className="habitos">
+      {(errorApi || error) && <p className="hab-aviso-api">⚠️ {errorApi || error}</p>}
+
       {/* ================= HÁBITOS PREDETERMINADOS ================= */}
       <section className="hab-seccion">
         <h2 className="hab-titulo">Hábitos predeterminados</h2>
@@ -340,8 +278,14 @@ function Habitos() {
                   className={`hab-activo ${completo ? "completo" : ""}`}
                   style={{ "--neon": predet ? predet.color : "#4ee3ab" }}
                 >
-                  <div className="hab-media">{predet?.imagen ? (
-                    <img src={predet.imagen} alt="" />) : predet ? (<span>{predet.icono}</span>) : (<img src={trofeoImg} alt="" />)}
+                  <div className="hab-media">
+                    {predet?.imagen ? (
+                      <img src={predet.imagen} alt="" />
+                    ) : predet ? (
+                      <span>{predet.icono}</span>
+                    ) : (
+                      <img src={trofeoImg} alt="" />
+                    )}
                   </div>
 
                   <div className="hab-activo-info">
@@ -349,6 +293,12 @@ function Habitos() {
                     <p className="hab-racha">
                       🔥 Racha: {h.racha} {h.racha === 1 ? "día" : "días"} (mejor: {h.mejorRacha})
                     </p>
+
+                    {h.esPersonalizado && (
+                      <button className="hab-btn-editar" onClick={() => editarMeta(h)}>
+                        ✏️ Cambiar meta
+                      </button>
+                    )}
 
                     {h.clave === "agua" ? (
                       <div className="vasos">
@@ -463,7 +413,7 @@ function Habitos() {
                 const tomadas = m.pastillasTotales - m.pastillasRestantes;
                 const porcentaje = (tomadas / m.pastillasTotales) * 100;
                 const terminado = m.pastillasRestantes <= 0;
-                const ultimaToma = m.historialTomas?.length
+                const ultimaToma = m.historialTomas.length
                   ? new Date(m.historialTomas[m.historialTomas.length - 1]).toLocaleString()
                   : null;
 

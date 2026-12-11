@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { obtenerUsuario, cerrarSesion } from "./Usuario";
 import "./estilos/navbar.css";
+import api from "./api";
 
 function Navbar() {
   const navigate = useNavigate();
@@ -13,7 +14,12 @@ function Navbar() {
     setUsuario(obtenerUsuario());
   }, [location]);
 
-  const manejarCerrarSesion = () => {
+  const manejarCerrarSesion = async () => {
+    try {
+      await api.post("/auth/logout"); // registra la salida en el log
+    } catch {
+      // si falla, igual se cierra la sesión en el navegador
+    }
     cerrarSesion();
     setUsuario(null);
     navigate("/");

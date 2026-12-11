@@ -3,19 +3,7 @@ import { useState } from "react";
 import "../estilos/logros.css";
 import pastillasImg from "../imagenes/pastillas.png";
 import trofeoImg from "../imagenes/trofeo.png";
-
-const CLAVE_HABITOS = "vitahabits_habitos";
-const CLAVE_MEDICAMENTOS = "vitahabits_medicamentos";
-
-function cargarHabitos() {
-  const datos = localStorage.getItem(CLAVE_HABITOS);
-  return datos ? JSON.parse(datos) : [];
-}
-
-function cargarMedicamentos() {
-  const datos = localStorage.getItem(CLAVE_MEDICAMENTOS);
-  return datos ? JSON.parse(datos) : [];
-}
+import { useDatos } from "../useDatos";
 
 // Catálogo de logros. Para agregar uno nuevo, copia un bloque y cambia sus datos.
 //  - actual / objetivo: de ahí salen la barra de progreso y el "desbloqueado"
@@ -143,8 +131,9 @@ function Logros() {
   const [filtro, setFiltro] = useState("todos");
   const [seleccionado, setSeleccionado] = useState(null);
 
-  const logros = construirCatalogoLogros(cargarHabitos(), cargarMedicamentos());
-  const desbloqueados = logros.filter((l) => l.desbloqueado);
+  const { habitos, medicamentos } = useDatos();
+  const logros = construirCatalogoLogros(habitos, medicamentos);
+   const desbloqueados = logros.filter((l) => l.desbloqueado);
   const pendientes = logros.filter((l) => !l.desbloqueado);
 
   const porcentaje = logros.length

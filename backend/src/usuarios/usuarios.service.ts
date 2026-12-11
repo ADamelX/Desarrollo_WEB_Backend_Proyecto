@@ -78,4 +78,49 @@ export class UsuariosService {
     await this.repositorio.save(usuario);
     return { mensaje: 'Usuario eliminado' };
   }
+
+    // Busca un usuario activo por correo, con la contraseña y el control de intentos (solo para el login)
+  findParaLogin(correo: string): Promise<Usuario | null> {
+    return this.repositorio.findOne({
+      where: { correo: correo.trim().toLowerCase(), activo: true },
+      select: {
+        id: true, nombre: true, correo: true, rol: true,
+        contrasena: true, intentosFallidos: true, bloqueadoHasta: true,
+      },
+    });
+  }
+
+  // Guarda cuántos intentos fallidos lleva y hasta cuándo está bloqueado
+  async guardarIntentos(id: number, intentosFallidos: number, bloqueadoHasta: Date | null) {
+    await this.repositorio.update(id, { intentosFallidos, bloqueadoHasta });
+  }
+  // Guarda (o borra) el token de recuperación y cuándo vence
+  async guardarTokenRecuperacion(id: number, tokenHash: string | null, expira: Date | null) {
+    await this.repositorio.update(id, { tokenRecuperacion: tokenHash, tokenExpira: expira });
+  }
+
+  // Busca un usuario activo por el hash de su token de recuperación
+  findPorToken(tokenHash: string): Promise<Usuario | null> {
+    return this.repositorio.findOne({
+      where: { tokenRecuperacion: tokenHash, activo: true },
+      select: { id: true, correo: true, tokenExpira: true },
+    });
+  }
+
+  // Cambia la contraseña (la valida, la encripta y limpia bloqueos y token)
+  async cambiarContrasena(id: number, contrasena: string) {
+    if (this.nivelContrasena(contrasena) === 'débil') {
+      throw new BadRequestException(
+        'La contraseña es débil. Usa mayúsculas, minúsculas, números y símbolos.');
+    }
+    const hash = await bcrypt.hash(contrasena, 10);
+    await this.repositorio.update(id, {
+      contrasena: hash,
+      intentosFallidos: 0,
+      bloqueadoHasta: null,
+      tokenRecuperacion: null,
+      tokenExpira: null,
+    });
+  }
+  
 }

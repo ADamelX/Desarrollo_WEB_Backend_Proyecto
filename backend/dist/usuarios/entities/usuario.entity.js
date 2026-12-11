@@ -14,6 +14,10 @@ let Usuario = class Usuario {
     correo;
     contrasena;
     rol;
+    intentosFallidos;
+    bloqueadoHasta;
+    tokenRecuperacion;
+    tokenExpira;
     activo;
     creadoEn;
 };
@@ -37,6 +41,22 @@ __decorate([
     Column({ length: 20, default: 'usuario' }),
     __metadata("design:type", String)
 ], Usuario.prototype, "rol", void 0);
+__decorate([
+    Column({ default: 0 }),
+    __metadata("design:type", Number)
+], Usuario.prototype, "intentosFallidos", void 0);
+__decorate([
+    Column({ type: 'datetime', nullable: true }),
+    __metadata("design:type", Object)
+], Usuario.prototype, "bloqueadoHasta", void 0);
+__decorate([
+    Column({ type: 'varchar', length: 64, nullable: true, select: false }),
+    __metadata("design:type", Object)
+], Usuario.prototype, "tokenRecuperacion", void 0);
+__decorate([
+    Column({ type: 'datetime', nullable: true, select: false }),
+    __metadata("design:type", Object)
+], Usuario.prototype, "tokenExpira", void 0);
 __decorate([
     Column({ default: true }),
     __metadata("design:type", Boolean)
