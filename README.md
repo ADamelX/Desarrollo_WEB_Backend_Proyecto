@@ -1,6 +1,6 @@
 # VitaHabits
 
-**Autor:** [TU NOMBRE COMPLETO] · **Materia:** [MATERIA] · **Docente:** [NOMBRE]
+**Autor:** Massiel Damaris Aquise Guarachi · **Materia:** Desarrollo WEB Backend · **Docente:** Jhonny Felipez Andrade
 
 ## Objetivo
 
