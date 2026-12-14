@@ -10,20 +10,16 @@ import { ReportesModule } from './reportes/reportes.module.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
+        TypeOrmModule.forRoot({
       type: 'mysql',
       host: process.env.DB_HOST ?? 'localhost',
       port: Number(process.env.DB_PORT ?? 3306),
       database: process.env.DB_NAME ?? 'vitahabits',
       username: process.env.DB_USER ?? 'root',
       password: process.env.DB_PASSWORD ?? '',
-      autoLoadEntities: true, // lee las entidades registradas con forFeature()
-       extra: {
-      allowPublicKeyRetrieval: true,
-      ssl: false,
-      },
-      synchronize: true,     // crea las tablas solas. ¡Solo usar en desarrollo!
-      
+      ssl: process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2' } : undefined, // la base en la nube exige conexión segura
+      autoLoadEntities: true,
+      synchronize: true,
     }),
     UsuariosModule,
     AuthModule,
