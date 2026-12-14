@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 1     # una sola copia: el CAPTCHA se guarda en la memoria del servidor
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      # Antes de arrancar la API, espera a que MySQL esté disponible
+      initContainers:
+        - name: esperar-mysql
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z mysql 3306; do echo esperando a mysql; sleep 3; done"]
+      containers:
+        - name: backend
+          image: vitahabits-backend:1.0
+          imagePullPolicy: Never      # usa la imagen que construiste en tu PC
+          ports:
+            - containerPort: 3001
+          envFrom:
+            - configMapRef:
+                name: vitahabits-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: vitahabits-secreto
+                  key: DB_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: vitahabits-secreto
+                  key: JWT_SECRET
+          readinessProbe:
+            tcpSocket:
+              port: 3001
+            initialDelaySeconds: 10
+            periodSeconds: 5
+---
+# En Docker Desktop, un Service LoadBalancer se abre en localhost
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  type: LoadBalancer
+  selector:
+    app: backend
+  ports:
+    - port: 3001
+      targetPort: 3001
+      
