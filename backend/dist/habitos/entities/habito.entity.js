@@ -7,6 +7,9 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+import * as openapi_import_1 from "../../usuarios/entities/usuario.entity.js";
+import * as openapi_import_2 from "./registro-habito.entity.js";
+import * as openapi from "@nestjs/swagger";
 import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, ManyToOne, OneToMany } from 'typeorm';
 import { Usuario } from '../../usuarios/entities/usuario.entity.js';
 import { RegistroHabito } from './registro-habito.entity.js';
@@ -23,6 +26,9 @@ let Habito = class Habito {
     creadoEn;
     usuario;
     registros;
+    static _OPENAPI_METADATA_FACTORY() {
+        return { id: { required: true, type: () => Number }, nombre: { required: true, type: () => String }, clave: { required: true, type: () => String, nullable: true }, esPersonalizado: { required: true, type: () => Boolean }, meta: { required: true, type: () => Number }, racha: { required: true, type: () => Number }, mejorRacha: { required: true, type: () => Number }, ultimaFechaCompletado: { required: true, type: () => String, nullable: true }, activo: { required: true, type: () => Boolean }, creadoEn: { required: true, type: () => Date }, usuario: { required: true, type: () => openapi_import_1.Usuario }, registros: { required: true, type: () => [openapi_import_2.RegistroHabito] } };
+    }
 };
 __decorate([
     PrimaryGeneratedColumn(),

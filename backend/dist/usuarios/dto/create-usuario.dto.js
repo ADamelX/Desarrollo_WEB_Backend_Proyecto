@@ -7,11 +7,15 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+import * as openapi from "@nestjs/swagger";
 import { IsString, IsNotEmpty, IsEmail, Length, MaxLength } from 'class-validator';
 export class CreateUsuarioDto {
     nombre;
     correo;
     contrasena;
+    static _OPENAPI_METADATA_FACTORY() {
+        return { nombre: { required: true, type: () => String, minLength: 2, maxLength: 50 }, correo: { required: true, type: () => String, maxLength: 100, format: "email" }, contrasena: { required: true, type: () => String, minLength: 8, maxLength: 64 } };
+    }
 }
 __decorate([
     IsString({ message: 'El nombre debe ser una cadena' }),

@@ -7,7 +7,10 @@ import { LoginDto } from './dto/login.dto.js';
 import { AuthGuard } from './guards/auth.guard.js';
 import { OlvideDto } from './dto/olvide.dto.js';
 import { RestablecerDto } from './dto/restablecer.dto.js';
-
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+// ...
+@ApiTags('Autenticación')   // título del grupo en Swagger
+@ApiBearerAuth()   
 @Controller('auth')
 export class AuthController {
   constructor(

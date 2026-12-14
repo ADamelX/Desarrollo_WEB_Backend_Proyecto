@@ -25,6 +25,7 @@ function App() {
         <Route path="/perfil" element={<RutaPrivada><PerfilUsuario /></RutaPrivada>} />
         <Route path="/olvide" element={<OlvideContrasena />} />
         <Route path="/restablecer" element={<RestablecerContrasena />} />
+      
 
         </Routes>
     </BrowserRouter>

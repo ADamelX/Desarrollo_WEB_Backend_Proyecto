@@ -10,12 +10,14 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
+import * as openapi from "@nestjs/swagger";
 import { Controller, Get, Post, Patch, Delete, HttpCode, HttpStatus, Param, Body, Req, UseGuards } from '@nestjs/common';
 import { HabitosService } from './habitos.service.js';
 import { CreateHabitoDto } from './dto/create-habito.dto.js';
 import { UpdateHabitoDto } from './dto/update-habito.dto.js';
 import { MarcarHabitoDto } from './dto/marcar-habito.dto.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 let HabitosController = class HabitosController {
     habitosService;
     constructor(habitosService) {
@@ -42,6 +44,7 @@ let HabitosController = class HabitosController {
 };
 __decorate([
     Get(),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, Req()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -49,6 +52,7 @@ __decorate([
 ], HabitosController.prototype, "findAll", null);
 __decorate([
     Get(':id'),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, Param('id')),
     __param(1, Req()),
     __metadata("design:type", Function),
@@ -58,6 +62,7 @@ __decorate([
 __decorate([
     Post(),
     HttpCode(HttpStatus.CREATED),
+    openapi.ApiResponse({ status: HttpStatus.CREATED }),
     __param(0, Body()),
     __param(1, Req()),
     __metadata("design:type", Function),
@@ -66,6 +71,7 @@ __decorate([
 ], HabitosController.prototype, "create", null);
 __decorate([
     Patch(':id'),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, Param('id')),
     __param(1, Body()),
     __param(2, Req()),
@@ -76,6 +82,7 @@ __decorate([
 __decorate([
     Delete(':id'),
     HttpCode(HttpStatus.OK),
+    openapi.ApiResponse({ status: HttpStatus.OK }),
     __param(0, Param('id')),
     __param(1, Req()),
     __metadata("design:type", Function),
@@ -85,6 +92,7 @@ __decorate([
 __decorate([
     Post(':id/marcar'),
     HttpCode(HttpStatus.OK),
+    openapi.ApiResponse({ status: HttpStatus.OK }),
     __param(0, Param('id')),
     __param(1, Body()),
     __param(2, Req()),
@@ -93,6 +101,8 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], HabitosController.prototype, "marcar", null);
 HabitosController = __decorate([
+    ApiTags('Hábitos'),
+    ApiBearerAuth(),
     Controller('habitos'),
     UseGuards(AuthGuard),
     __metadata("design:paramtypes", [HabitosService])

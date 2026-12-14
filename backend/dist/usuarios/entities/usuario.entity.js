@@ -7,6 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+import * as openapi from "@nestjs/swagger";
 import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn } from 'typeorm';
 let Usuario = class Usuario {
     id;
@@ -20,6 +21,9 @@ let Usuario = class Usuario {
     tokenExpira;
     activo;
     creadoEn;
+    static _OPENAPI_METADATA_FACTORY() {
+        return { id: { required: true, type: () => Number }, nombre: { required: true, type: () => String }, correo: { required: true, type: () => String }, contrasena: { required: true, type: () => String }, rol: { required: true, type: () => String }, intentosFallidos: { required: true, type: () => Number }, bloqueadoHasta: { required: true, type: () => Date, nullable: true }, tokenRecuperacion: { required: true, type: () => String, nullable: true }, tokenExpira: { required: true, type: () => Date, nullable: true }, activo: { required: true, type: () => Boolean }, creadoEn: { required: true, type: () => Date } };
+    }
 };
 __decorate([
     PrimaryGeneratedColumn(),

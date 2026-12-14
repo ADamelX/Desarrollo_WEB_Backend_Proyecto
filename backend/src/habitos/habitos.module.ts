@@ -10,5 +10,6 @@ import { RegistroHabito } from './entities/registro-habito.entity.js';
   imports: [TypeOrmModule.forFeature([Habito, RegistroHabito])],
   controllers: [HabitosController],
   providers: [HabitosService],
+  exports: [HabitosService],   // ← nueva
 })
 export class HabitosModule {}

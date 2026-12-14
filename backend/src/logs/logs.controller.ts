@@ -4,7 +4,10 @@ import { LogsService } from './logs.service.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/guards/roles.decorator.js';
-
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+// ...
+@ApiTags('Logs')
+@ApiBearerAuth()   
 @Controller('logs')
 export class LogsController {
 

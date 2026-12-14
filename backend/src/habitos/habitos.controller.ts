@@ -6,7 +6,10 @@ import { UpdateHabitoDto } from './dto/update-habito.dto.js';
 import { MarcarHabitoDto } from './dto/marcar-habito.dto.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
 import type { PeticionAutenticada } from '../auth/tipos.js';
+import { ApiTags ,ApiBearerAuth} from '@nestjs/swagger';
 
+@ApiTags('Hábitos')
+@ApiBearerAuth()
 @Controller('habitos')   // Ruta base: /habitos
 @UseGuards(AuthGuard)    // Todas las rutas exigen haber iniciado sesión
 export class HabitosController {

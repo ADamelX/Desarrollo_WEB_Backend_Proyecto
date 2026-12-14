@@ -223,40 +223,6 @@
   font-weight: 700;
 }
 
-/* ---------- Gráfico semanal ---------- */
-.grafico-semana {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.4rem;
-  align-items: end;
-}
-
-.col-semana { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
-.valor-col { color: var(--color-texto-suave); font-size: 0.75rem; }
-
-.zona-barra {
-  width: 100%;
-  height: 110px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.barra-semana {
-  width: 70%;
-  min-height: 4px;
-  border-radius: 6px 6px 0 0;
-  background: linear-gradient(180deg, var(--color-primario-claro), var(--color-primario));
-  transition: height 0.6s ease;
-}
-
-.barra-semana.hoy {
-  background: linear-gradient(180deg, var(--color-secundario), #ff9bb9);
-  box-shadow: 0 0 12px rgba(255, 111, 156, 0.5);
-}
-
-.etiqueta-col { color: var(--color-texto-suave); font-size: 0.75rem; text-transform: capitalize; }
-
 /* ---------- Logros destacados ---------- */
 .logros-dash {
   display: flex;
@@ -436,3 +402,18 @@
 
 .media-dash img { width: 36px; height: 36px; object-fit: contain; }
 .media-dash span { font-size: 1.5rem; }
+
+.btn-pdf {
+  margin-top: 1rem;
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-primario), var(--color-acento-azul));
+  color: white;
+  font-weight: 700;
+  font-size: 0.85rem;
+  box-shadow: 0 0 12px rgba(22, 169, 123, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.btn-pdf:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
+.btn-pdf:disabled { opacity: 0.6; cursor: wait; }

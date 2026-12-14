@@ -7,11 +7,15 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+import * as openapi from "@nestjs/swagger";
 import { IsString, IsNotEmpty, IsInt, Min, Max, Length, IsOptional } from 'class-validator';
 export class CreateHabitoDto {
     nombre;
     meta;
     clave;
+    static _OPENAPI_METADATA_FACTORY() {
+        return { nombre: { required: true, type: () => String, minLength: 2, maxLength: 60 }, meta: { required: true, type: () => Number, minimum: 1, maximum: 50 }, clave: { required: false, type: () => String, minLength: 2, maxLength: 30 } };
+    }
 }
 __decorate([
     IsString({ message: 'El nombre debe ser una cadena' }),

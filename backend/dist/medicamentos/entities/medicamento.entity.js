@@ -7,6 +7,9 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+import * as openapi_import_1 from "../../usuarios/entities/usuario.entity.js";
+import * as openapi_import_2 from "./toma-medicamento.entity.js";
+import * as openapi from "@nestjs/swagger";
 import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, ManyToOne, OneToMany } from 'typeorm';
 import { Usuario } from '../../usuarios/entities/usuario.entity.js';
 import { TomaMedicamento } from './toma-medicamento.entity.js';
@@ -24,6 +27,9 @@ let Medicamento = class Medicamento {
     creadoEn;
     usuario;
     tomas;
+    static _OPENAPI_METADATA_FACTORY() {
+        return { id: { required: true, type: () => Number }, nombre: { required: true, type: () => String }, marca: { required: true, type: () => String }, frecuenciaHoras: { required: true, type: () => Number }, horaRecordatorio: { required: true, type: () => String }, pastillasTotales: { required: true, type: () => Number }, pastillasRestantes: { required: true, type: () => Number }, fechaInicio: { required: true, type: () => String }, fechaFin: { required: true, type: () => String }, activo: { required: true, type: () => Boolean }, creadoEn: { required: true, type: () => Date }, usuario: { required: true, type: () => openapi_import_1.Usuario }, tomas: { required: true, type: () => [openapi_import_2.TomaMedicamento] } };
+    }
 };
 __decorate([
     PrimaryGeneratedColumn(),

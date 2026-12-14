@@ -4,7 +4,10 @@ import { MedicamentosService } from './medicamentos.service.js';
 import { CreateMedicamentoDto } from './dto/create-medicamento.dto.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
 import type { PeticionAutenticada } from '../auth/tipos.js';
-
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+// ...
+@ApiTags('Medicamentos')   // título del grupo en Swagger
+@ApiBearerAuth()   
 @Controller('medicamentos')   // Ruta base: /medicamentos
 @UseGuards(AuthGuard)         // Todas las rutas exigen haber iniciado sesión
 export class MedicamentosController {

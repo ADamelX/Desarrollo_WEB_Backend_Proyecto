@@ -17,6 +17,7 @@ MedicamentosModule = __decorate([
         imports: [TypeOrmModule.forFeature([Medicamento, TomaMedicamento])],
         controllers: [MedicamentosController],
         providers: [MedicamentosService],
+        exports: [MedicamentosService],
     })
 ], MedicamentosModule);
 export { MedicamentosModule };

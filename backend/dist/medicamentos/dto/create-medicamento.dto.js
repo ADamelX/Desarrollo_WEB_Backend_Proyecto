@@ -7,6 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+import * as openapi from "@nestjs/swagger";
 import { IsString, IsNotEmpty, IsInt, IsIn, IsOptional, Length, MaxLength, Min, Max, Matches } from 'class-validator';
 export class CreateMedicamentoDto {
     nombre;
@@ -15,6 +16,9 @@ export class CreateMedicamentoDto {
     horaRecordatorio;
     pastillasTotales;
     fechaInicio;
+    static _OPENAPI_METADATA_FACTORY() {
+        return { nombre: { required: true, type: () => String, minLength: 2, maxLength: 50 }, marca: { required: false, type: () => String, maxLength: 50 }, frecuenciaHoras: { required: true, type: () => Number, enum: [24, 12, 8, 6] }, horaRecordatorio: { required: true, type: () => String, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" }, pastillasTotales: { required: true, type: () => Number, minimum: 1, maximum: 500 }, fechaInicio: { required: true, type: () => String, pattern: "^\\d{4}-\\d{2}-\\d{2}$" } };
+    }
 }
 __decorate([
     IsString({ message: 'El nombre debe ser una cadena' }),

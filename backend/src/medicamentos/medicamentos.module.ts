@@ -10,5 +10,6 @@ import { TomaMedicamento } from './entities/toma-medicamento.entity.js';
   imports: [TypeOrmModule.forFeature([Medicamento, TomaMedicamento])],
   controllers: [MedicamentosController],
   providers: [MedicamentosService],
+  exports: [MedicamentosService],
 })
 export class MedicamentosModule {}

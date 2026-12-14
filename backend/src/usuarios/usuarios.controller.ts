@@ -7,7 +7,10 @@ import { Usuario } from './entities/usuario.entity.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/guards/roles.decorator.js';
-
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+// ...
+@ApiTags('Usuarios')   // título del grupo en Swagger
+@ApiBearerAuth()   
 @Controller('usuarios') // Ruta base: /usuarios
 export class UsuariosController {
 

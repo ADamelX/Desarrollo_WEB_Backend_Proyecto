@@ -1,5 +1,5 @@
 // src/habitos/dto/update-habito.dto.ts
-import { PartialType, OmitType } from '@nestjs/mapped-types';
+import { PartialType, OmitType } from '@nestjs/swagger';
 import { CreateHabitoDto } from './create-habito.dto.js';
 
 // Se puede cambiar el nombre y la meta (no la clave)

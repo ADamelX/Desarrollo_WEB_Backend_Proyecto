@@ -7,6 +7,8 @@ import trofeoImg from "../imagenes/trofeo.png";
 import montaniaImg from "../imagenes/mountain.png";
 import "../estilos/perfil.css";
 import { useDatos } from "../useDatos";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { useEstadisticas, estiloTooltip } from "../useEstadisticas";
 
 
 // Fecha local AAAA-MM-DD (igual que en Habitos.js y Dashboard.js)
@@ -30,17 +32,6 @@ const rachaVigente = (h) => {
   return diasEntre(h.ultimaFechaCompletado, hoyISO()) <= 1 ? h.racha : 0;
 };
 
-// Los últimos 7 días, de más antiguo a hoy
-const ultimos7Dias = () =>
-  Array.from({ length: 7 }, (_, i) => {
-    const dia = new Date();
-    dia.setDate(dia.getDate() - (6 - i));
-    return {
-      fecha: aFechaLocal(dia),
-      etiqueta: dia.toLocaleDateString("es", { weekday: "short" }).charAt(0).toUpperCase(),
-    };
-  });
-
 const DIAS_SEMANA = ["L", "M", "M", "J", "V", "S", "D"];
 
 function PerfilUsuario() {
@@ -52,17 +43,9 @@ function PerfilUsuario() {
     const hoy = new Date();
     return new Date(hoy.getFullYear(), hoy.getMonth(), 1);
   });
+
   const { habitos, medicamentos } = useDatos();
-  if (!usuario) {
-    return (
-      <div className="perfil">
-        <p className="perfil-vacio">
-          Debes iniciar sesión para ver tu perfil. <Link to="/inicio-sesion">Iniciar sesión</Link>
-        </p>
-      </div>
-    );
-  }
-const creadoEl = (h) => aFechaLocal(new Date(h.creadoEn));
+  const { datos: stats } = useEstadisticas(habitos);
 
 
   // ---------- Cálculo de un día: cuántos hábitos había y cuántos se cumplieron ----------
@@ -92,11 +75,7 @@ const creadoEl = (h) => aFechaLocal(new Date(h.creadoEn));
     habitos.reduce((total, h) => total + (h.historial || []).length, 0) +
     medicamentos.reduce((total, m) => total + (m.historialTomas || []).length, 0);
 
-  const datosSemana = ultimos7Dias().map((dia) => ({ ...dia, ...datosDelDia(dia.fecha) }));
-  const totalActivos = datosSemana.reduce((t, d) => t + d.activos, 0);
-  const totalCumplidos = datosSemana.reduce((t, d) => t + d.cumplidos, 0);
-  const cumplimiento = totalActivos ? Math.round((totalCumplidos / totalActivos) * 100) : 0;
-
+  const cumplimiento = stats ? stats.resumen.cumplimientoSemana : 0;
   // ---------- Calendario del mes ----------
   const anio = mes.getFullYear();
   const numMes = mes.getMonth();
@@ -341,26 +320,29 @@ const creadoEl = (h) => aFechaLocal(new Date(h.creadoEn));
 
         <section className="perfil-panel">
           <div className="perfil-panel-cab">
-            <h3>📊 Tu progreso semanal</h3>
+            <h3>📊 Cumplimiento semanal</h3>
           </div>
 
-          {habitos.length === 0 ? (
+          {habitos.length === 0 || !stats ? (
             <p className="perfil-vacio">Activa un hábito para ver tu progreso.</p>
           ) : (
-            <div className="perfil-semana">
-              {datosSemana.map((dia, indice) => (
-                <div key={dia.fecha} className="perfil-col">
-                  <small>{dia.porcentaje}%</small>
-                  <div className="perfil-zona">
-                    <div
-                      className={`perfil-barra ${indice === 6 ? "hoy" : ""}`}
-                      style={{ height: `${dia.porcentaje}%` }}
-                    />
-                  </div>
-                  <small>{dia.etiqueta}</small>
-                </div>
-              ))}
-            </div>
+            <ResponsiveContainer width="100%" height={180}>
+              <LineChart data={stats.dias}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                <XAxis dataKey="etiqueta" stroke="#9db8b1" />
+                <YAxis domain={[0, 100]} unit="%" stroke="#9db8b1" width={45} />
+                <Tooltip contentStyle={estiloTooltip} />
+                <Line
+                  type="monotone"
+                  dataKey="porcentaje"
+                  name="Cumplimiento"
+                  unit="%"
+                  stroke="#ff6f9c"
+                  strokeWidth={3}
+                  dot={{ r: 4 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
           )}
         </section>
       </div>

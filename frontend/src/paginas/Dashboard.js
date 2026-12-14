@@ -9,6 +9,9 @@ import "../estilos/dashboard.css";
 import aguaImg from "../imagenes/agua.png";
 import pastillasImg from "../imagenes/pastillas.png";
 import trofeoImg from "../imagenes/trofeo.png";
+import { useState } from "react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { useEstadisticas, descargarReportePdf, estiloTooltip } from "../useEstadisticas";
 
 // Fecha local AAAA-MM-DD
 const aFechaLocal = (fecha) => fecha.toLocaleDateString("en-CA");
@@ -38,20 +41,23 @@ const tomasDeHoy = (m) =>
   m.historialTomas.filter((t) => aFechaLocal(new Date(t)) === hoyISO()).length;
 const dosisPorDia = (m) => Math.max(1, Math.round(24 / m.frecuenciaHoras));
 
-// Los últimos 7 días, de más antiguo a hoy
-const ultimos7Dias = () =>
-  Array.from({ length: 7 }, (_, i) => {
-    const dia = new Date();
-    dia.setDate(dia.getDate() - (6 - i));
-    return {
-      fecha: aFechaLocal(dia),
-      etiqueta: dia.toLocaleDateString("es", { weekday: "short" }).replace(".", ""),
-    };
-  });
-
 function Dashboard() {
   const usuario = obtenerUsuario();
   const { habitos, medicamentos, recargar } = useDatos();
+  // Estadísticas que calcula el backend (se vuelven a pedir cuando cambian los hábitos)
+  const { datos: stats } = useEstadisticas(habitos);
+  const [descargando, setDescargando] = useState(false);
+
+  const generarPdf = async () => {
+    setDescargando(true);
+    try {
+      await descargarReportePdf();
+    } catch {
+      alert("No se pudo generar el reporte.");
+    } finally {
+      setDescargando(false);
+    }
+  };
 
   // ---------- Acciones (llaman al backend y recargan) ----------
   const incrementarProgreso = async (id) => {
@@ -83,22 +89,6 @@ function Dashboard() {
   const rachaActual = habitos.reduce((max, h) => Math.max(max, h.racha), 0);
   const metaRacha = rachaActual < 3 ? 3 : rachaActual < 7 ? 7 : 30;
   const porcentajeRacha = Math.min(100, Math.round((rachaActual / metaRacha) * 100));
-
-  // Gráfico semanal: acciones registradas por día (hábitos + tomas de medicación)
-  const datosSemana = ultimos7Dias().map((dia) => {
-    const deHabitos = habitos.reduce(
-      (total, h) => total + h.historial.filter((f) => f === dia.fecha).length,
-      0
-    );
-    const deMedicacion = medicamentos.reduce(
-      (total, m) =>
-        total + m.historialTomas.filter((t) => aFechaLocal(new Date(t)) === dia.fecha).length,
-      0
-    );
-    return { ...dia, total: deHabitos + deMedicacion };
-  });
-  const maximoSemana = Math.max(...datosSemana.map((d) => d.total), 1);
-  const haySemana = datosSemana.some((d) => d.total > 0);
 
   // Logros: primero los ganados, luego los bloqueados
   const logros = construirCatalogoLogros(habitos, medicamentos);
@@ -310,29 +300,28 @@ function Dashboard() {
           <Link to="/habitos" className="enlace-dash">+ Gestionar medicación →</Link>
         </section>
 
-        {/* ---------- Estadísticas semanales ---------- */}
+                {/* ---------- Estadísticas semanales (gráfico con datos del backend) ---------- */}
         <section className="panel panel-verde">
           <h3>Estadísticas semanales</h3>
-          <p className="texto-panel">Acciones registradas en los últimos 7 días.</p>
+          <p className="texto-panel">Registros de hábitos en los últimos 7 días.</p>
 
-          {haySemana ? (
-            <div className="grafico-semana">
-              {datosSemana.map((dia, indice) => (
-                <div key={dia.fecha} className="col-semana">
-                  <small className="valor-col">{dia.total}</small>
-                  <div className="zona-barra">
-                    <div
-                      className={`barra-semana ${indice === 6 ? "hoy" : ""}`}
-                      style={{ height: `${(dia.total / maximoSemana) * 100}%` }}
-                    />
-                  </div>
-                  <small className="etiqueta-col">{dia.etiqueta}</small>
-                </div>
-              ))}
-            </div>
+          {stats && stats.resumen.registrosSemana > 0 ? (
+            <ResponsiveContainer width="100%" height={200}>
+              <BarChart data={stats.dias}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                <XAxis dataKey="etiqueta" stroke="#9db8b1" />
+                <YAxis allowDecimals={false} stroke="#9db8b1" width={30} />
+                <Tooltip contentStyle={estiloTooltip} cursor={{ fill: "rgba(255,255,255,0.05)" }} />
+                <Bar dataKey="registros" name="Registros" fill="#16a97b" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
           ) : (
             <p className="vacio">Marca tus hábitos y aquí verás tu semana. 📊</p>
           )}
+
+          <button className="btn-pdf" onClick={generarPdf} disabled={descargando}>
+            {descargando ? "Generando..." : "📄 Descargar reporte PDF"}
+          </button>
         </section>
 
         {/* ---------- Logros destacados ---------- */}

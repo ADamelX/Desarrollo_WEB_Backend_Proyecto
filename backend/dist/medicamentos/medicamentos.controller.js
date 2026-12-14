@@ -10,10 +10,12 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
+import * as openapi from "@nestjs/swagger";
 import { Controller, Get, Post, Delete, HttpCode, HttpStatus, Param, Body, Req, UseGuards } from '@nestjs/common';
 import { MedicamentosService } from './medicamentos.service.js';
 import { CreateMedicamentoDto } from './dto/create-medicamento.dto.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 let MedicamentosController = class MedicamentosController {
     medicamentosService;
     constructor(medicamentosService) {
@@ -37,6 +39,7 @@ let MedicamentosController = class MedicamentosController {
 };
 __decorate([
     Get(),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, Req()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -44,6 +47,7 @@ __decorate([
 ], MedicamentosController.prototype, "findAll", null);
 __decorate([
     Get(':id'),
+    openapi.ApiResponse({ status: 200 }),
     __param(0, Param('id')),
     __param(1, Req()),
     __metadata("design:type", Function),
@@ -53,6 +57,7 @@ __decorate([
 __decorate([
     Post(),
     HttpCode(HttpStatus.CREATED),
+    openapi.ApiResponse({ status: HttpStatus.CREATED }),
     __param(0, Body()),
     __param(1, Req()),
     __metadata("design:type", Function),
@@ -62,6 +67,7 @@ __decorate([
 __decorate([
     Post(':id/tomar'),
     HttpCode(HttpStatus.OK),
+    openapi.ApiResponse({ status: HttpStatus.OK }),
     __param(0, Param('id')),
     __param(1, Req()),
     __metadata("design:type", Function),
@@ -71,6 +77,7 @@ __decorate([
 __decorate([
     Delete(':id'),
     HttpCode(HttpStatus.OK),
+    openapi.ApiResponse({ status: HttpStatus.OK }),
     __param(0, Param('id')),
     __param(1, Req()),
     __metadata("design:type", Function),
@@ -78,6 +85,8 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], MedicamentosController.prototype, "remove", null);
 MedicamentosController = __decorate([
+    ApiTags('Medicamentos'),
+    ApiBearerAuth(),
     Controller('medicamentos'),
     UseGuards(AuthGuard),
     __metadata("design:paramtypes", [MedicamentosService])

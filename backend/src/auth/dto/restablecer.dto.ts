@@ -1,5 +1,5 @@
 // src/auth/dto/restablecer.dto.ts
-import { PickType } from '@nestjs/mapped-types';
+import { PickType } from '@nestjs/swagger';
 import { IsNotEmpty, IsString } from 'class-validator';
 import { CreateUsuarioDto } from '../../usuarios/dto/create-usuario.dto.js';
 

@@ -111,7 +111,7 @@ export class AuthService
     // CORREO SIMULADO: en un sistema real aquí se enviaría un email (Nodemailer)
     this.logger.log(
       `[CORREO SIMULADO] Para: ${usuario.correo} | Enlace (vence en ${MINUTOS_TOKEN} min): ` +
-      `http://localhost:3000/restablecer?token=${token}`);
+      `${process.env.FRONTEND_URL ?? 'http://localhost:3000'}/restablecer?token=${token}`);
 
     return respuesta;
   }

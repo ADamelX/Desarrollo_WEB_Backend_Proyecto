@@ -7,9 +7,13 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+import * as openapi from "@nestjs/swagger";
 import { Matches } from 'class-validator';
 export class MarcarHabitoDto {
     fecha;
+    static _OPENAPI_METADATA_FACTORY() {
+        return { fecha: { required: true, type: () => String, pattern: "^\\d{4}-\\d{2}-\\d{2}$" } };
+    }
 }
 __decorate([
     Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'La fecha debe tener el formato AAAA-MM-DD' }),

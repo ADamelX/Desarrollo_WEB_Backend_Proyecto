@@ -11,6 +11,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { LogsModule } from './logs/logs.module.js';
 import { MedicamentosModule } from './medicamentos/medicamentos.module.js';
 import { HabitosModule } from './habitos/habitos.module.js';
+import { ReportesModule } from './reportes/reportes.module.js';
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
@@ -30,6 +31,7 @@ AppModule = __decorate([
             LogsModule,
             MedicamentosModule,
             HabitosModule,
+            ReportesModule,
         ],
         controllers: [],
         providers: [],

@@ -7,12 +7,16 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { PickType } from '@nestjs/mapped-types';
+import * as openapi from "@nestjs/swagger";
+import { PickType } from '@nestjs/swagger';
 import { IsNotEmpty, IsString } from 'class-validator';
 import { CreateUsuarioDto } from '../../usuarios/dto/create-usuario.dto.js';
 export class LoginDto extends PickType(CreateUsuarioDto, ['correo', 'contrasena']) {
     captchaId;
     captchaRespuesta;
+    static _OPENAPI_METADATA_FACTORY() {
+        return { captchaId: { required: true, type: () => String }, captchaRespuesta: { required: true, type: () => String } };
+    }
 }
 __decorate([
     IsString(),

@@ -7,6 +7,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+import * as openapi_import_1 from "./habito.entity.js";
+import * as openapi from "@nestjs/swagger";
 import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, ManyToOne } from 'typeorm';
 import { Habito } from './habito.entity.js';
 let RegistroHabito = class RegistroHabito {
@@ -14,6 +16,9 @@ let RegistroHabito = class RegistroHabito {
     fecha;
     creadoEn;
     habito;
+    static _OPENAPI_METADATA_FACTORY() {
+        return { id: { required: true, type: () => Number }, fecha: { required: true, type: () => String }, creadoEn: { required: true, type: () => Date }, habito: { required: true, type: () => openapi_import_1.Habito } };
+    }
 };
 __decorate([
     PrimaryGeneratedColumn(),

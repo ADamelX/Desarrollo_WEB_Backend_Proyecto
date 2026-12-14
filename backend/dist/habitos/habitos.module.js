@@ -17,6 +17,7 @@ HabitosModule = __decorate([
         imports: [TypeOrmModule.forFeature([Habito, RegistroHabito])],
         controllers: [HabitosController],
         providers: [HabitosService],
+        exports: [HabitosService],
     })
 ], HabitosModule);
 export { HabitosModule };

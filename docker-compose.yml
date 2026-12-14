@@ -1,0 +1,48 @@
+services:
+
+  # Base de datos MySQL
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: vitahabits123
+      MYSQL_DATABASE: vitahabits
+    volumes:
+      - datos_mysql:/var/lib/mysql      # los datos sobreviven aunque apagues el contenedor
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # API en NestJS
+  backend:
+    build: ./backend
+    image: vitahabits-backend:1.0
+    ports:
+      - "3001:3001"
+    environment:
+      DB_HOST: db                        # "db" es el nombre del servicio de arriba
+      DB_PORT: 3306
+      DB_NAME: vitahabits
+      DB_USER: root
+      DB_PASSWORD: vitahabits123
+      JWT_SECRET: clave_secreta_de_demostracion
+      FRONTEND_URL: http://localhost:3000
+    depends_on:
+      db:
+        condition: service_healthy       # espera a que MySQL esté listo
+
+  # Página en React
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        REACT_APP_API_URL: http://localhost:3001
+    image: vitahabits-frontend:1.0
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  datos_mysql: 

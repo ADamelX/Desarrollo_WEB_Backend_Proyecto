@@ -1,0 +1,98 @@
+/* src/estilos/estadisticas.css */
+.est-pagina {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.est-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-borde);
+  background: linear-gradient(135deg, rgba(22, 169, 123, 0.16), rgba(58, 168, 255, 0.08) 60%, var(--color-tarjeta));
+}
+
+.est-etiqueta {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-primario-claro);
+}
+
+.est-cabecera h1 { color: white; font-size: 1.7rem; margin: 0.2rem 0; }
+.est-sub { color: var(--color-texto-suave); }
+
+.est-btn-pdf {
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-primario), var(--color-acento-azul));
+  color: white;
+  font-weight: 700;
+  box-shadow: 0 0 16px rgba(22, 169, 123, 0.4);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.est-btn-pdf:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
+.est-btn-pdf:disabled { opacity: 0.6; cursor: wait; }
+
+.est-aviso {
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 10px;
+  background: rgba(255, 107, 107, 0.15);
+  border: 1px solid #ff6b6b;
+  color: #ff9b9b;
+}
+
+.est-vacio { text-align: center; color: var(--color-texto-suave); padding: 2rem 0; }
+
+/* Tarjetas con los números del resumen */
+.est-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.8rem;
+  margin-bottom: 1.25rem;
+}
+
+.est-tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 1rem 0.5rem;
+  text-align: center;
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-borde);
+  box-shadow: var(--sombra-suave);
+}
+
+.est-tarjeta strong { font-size: 1.7rem; color: white; line-height: 1.1; }
+.est-tarjeta span { font-size: 0.78rem; color: var(--color-texto-suave); }
+
+/* Paneles de los gráficos */
+.est-graficos { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+
+.est-panel {
+  padding: 1.25rem;
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-borde);
+  box-shadow: var(--sombra-suave);
+}
+
+.est-panel h3 { color: var(--color-primario-oscuro); margin-bottom: 1rem; }
+
+@media (min-width: 769px) {
+  .est-tarjetas { grid-template-columns: repeat(5, 1fr); }
+  .est-graficos { grid-template-columns: 1fr 1fr; }
+  .est-cabecera { padding: 2rem; }
+  .est-cabecera h1 { font-size: 2.1rem; }
+}

@@ -1,7 +1,7 @@
 import axios from "axios";
 import { obtenerUsuario, cerrarSesion } from "./Usuario";
 
-const api = axios.create({ baseURL: "http://localhost:3001" });
+const api = axios.create({ baseURL: process.env.REACT_APP_API_URL || "http://localhost:3001" });
 
 // Agrega el token a cada petición
 api.interceptors.request.use((config) => {
