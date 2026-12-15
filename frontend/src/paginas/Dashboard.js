@@ -47,6 +47,8 @@ function Dashboard() {
   // Estadísticas que calcula el backend (se vuelven a pedir cuando cambian los hábitos)
   const { datos: stats } = useEstadisticas(habitos);
   const [descargando, setDescargando] = useState(false);
+  const [viendoPdf, setViendoPdf] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState(null);
 
   const generarPdf = async () => {
     setDescargando(true);
@@ -58,6 +60,28 @@ function Dashboard() {
       setDescargando(false);
     }
   };
+
+  const verPdf = async () => {
+  setViendoPdf(true);
+  try {
+    const { data } = await api.get("/reportes/pdf", {
+      params: { fecha: hoyISO() },
+      responseType: "blob",
+    });
+
+    const archivo = new Blob([data], { type: "application/pdf" });
+    setPdfUrl(URL.createObjectURL(archivo));
+  } catch {
+    alert("No se pudo abrir la vista previa del reporte.");
+    setViendoPdf(false);
+  }
+};
+
+const cerrarPdf = () => {
+  if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+  setPdfUrl(null);
+  setViendoPdf(false);
+};
 
   // ---------- Acciones (llaman al backend y recargan) ----------
   const incrementarProgreso = async (id) => {
@@ -319,9 +343,23 @@ function Dashboard() {
             <p className="vacio">Marca tus hábitos y aquí verás tu semana. 📊</p>
           )}
 
-          <button className="btn-pdf" onClick={generarPdf} disabled={descargando}>
-            {descargando ? "Generando..." : "📄 Descargar reporte PDF"}
-          </button>
+          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+        <button
+          className="btn-pdf"
+          onClick={verPdf}
+          disabled={viendoPdf}
+        >
+          {viendoPdf ? "Generando..." : "👁 Ver PDF"}
+        </button>
+
+        <button
+          className="btn-pdf"
+          onClick={generarPdf}
+          disabled={descargando}
+        >
+          {descargando ? "Generando..." : "📄 Descargar reporte PDF"}
+        </button>
+</div>
         </section>
 
         {/* ---------- Logros destacados ---------- */}
@@ -353,6 +391,31 @@ function Dashboard() {
         </section>
 
       </div>
+      {pdfUrl && (
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 9999,
+          background: "rgba(0,0,0,0.85)",
+          display: "flex",
+          flexDirection: "column",
+          padding: "20px",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "10px" }}>
+          <button className="btn-pdf" onClick={cerrarPdf}>
+            ✕ Cerrar
+          </button>
+        </div>
+
+        <iframe
+          src={pdfUrl}
+          title="Vista previa del reporte VitaHabits"
+          style={{ width: "100%", flex: 1, border: "none", borderRadius: "10px" }}
+        />
+      </div>
+    )}
     </div>
   );
 }

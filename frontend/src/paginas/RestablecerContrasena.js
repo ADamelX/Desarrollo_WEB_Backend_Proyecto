@@ -28,7 +28,7 @@ function RestablecerContrasena() {
       setError("Las contraseñas no coinciden.");
       return;
     }
-    if (nivelContrasena(contrasena) === "débil") {
+   if (nivelContrasena(contrasena) === "debil") {
       setError("La contraseña es débil. Usa mayúsculas, minúsculas, números y símbolos.");
       return;
     }
