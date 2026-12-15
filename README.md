@@ -1,6 +1,8 @@
 # VitaHabits
 
-**Autor:** Massiel Damaris Aquise Guarachi · **Materia:** Desarrollo WEB Backend · **Docente:** Jhonny Felipez Andrade
+**Autor:** Massiel Damaris Aquise Guarachi 
+**Materia:** Desarrollo WEB Backend  
+**Docente:** Jhonny Felipez Andrade
 
 ## Objetivo
 

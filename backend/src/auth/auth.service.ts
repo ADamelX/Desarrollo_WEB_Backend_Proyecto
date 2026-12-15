@@ -2,25 +2,33 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
+import { createHash, randomBytes } from 'crypto';
 import { UsuariosService } from '../usuarios/usuarios.service.js';
 import { LogsService } from '../logs/logs.service.js';
+import { CorreoService } from '../correo/correo.service.js';
 import { CaptchaService } from './captcha.service.js';
+import { SesionesService } from './sesiones.service.js';
 import { LoginDto } from './dto/login.dto.js';
-import { createHash, randomBytes } from 'crypto';
 import { RestablecerDto } from './dto/restablecer.dto.js';
 
 const MAX_INTENTOS = 3;     // intentos fallidos permitidos
 const MINUTOS_BLOQUEO = 2;  // tiempo de bloqueo (en un sistema real serían unos 15)
 const MINUTOS_TOKEN = 15;   // cuánto dura el enlace de recuperación
 
+// Contraseña falsa: se compara cuando el correo no existe, para que la respuesta tarde lo mismo
+// y nadie pueda adivinar qué correos están registrados midiendo el tiempo
+const HASH_FALSO = bcrypt.hashSync('contrasena-falsa', 10);
+
 @Injectable()
-export class AuthService 
-{  
+export class AuthService {
   private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly usuariosService: UsuariosService,
     private readonly captchaService: CaptchaService,
     private readonly logsService: LogsService,
+    private readonly correoService: CorreoService,
+    private readonly sesiones: SesionesService,
     private readonly jwtService: JwtService,
   ) {}
 
@@ -28,7 +36,7 @@ export class AuthService
     const correo = loginDto.correo.trim().toLowerCase();
 
     // 1. Revisar el CAPTCHA
-    if (!this.captchaService.validar(loginDto.captchaId, loginDto.captchaRespuesta)) {
+    if (!(await this.captchaService.validar(loginDto.captchaId, loginDto.captchaRespuesta))) {
       throw new BadRequestException('CAPTCHA incorrecto o vencido');
     }
 
@@ -41,8 +49,11 @@ export class AuthService
       throw new ForbiddenException(`Cuenta bloqueada. Intenta de nuevo en ${minutos} minuto(s).`);
     }
 
-    // 3. Revisar correo y contraseña
-    if (!usuario || !(await bcrypt.compare(loginDto.contrasena, usuario.contrasena))) {
+    // 3. Revisar la contraseña (siempre se compara, exista o no el correo)
+    const hash = usuario ? usuario.contrasena : HASH_FALSO;
+    const correcta = await bcrypt.compare(loginDto.contrasena, hash);
+
+    if (!usuario || !correcta) {
       await this.logsService.registrar({ ...datosLog, evento: 'intento_fallido' });
 
       if (usuario) {
@@ -56,12 +67,10 @@ export class AuthService
           throw new ForbiddenException(
             `Superaste los ${MAX_INTENTOS} intentos. Cuenta bloqueada por ${MINUTOS_BLOQUEO} minutos.`);
         }
-
         await this.usuariosService.guardarIntentos(usuario.id, intentos, null);
-        throw new UnauthorizedException(
-          `Correo o contraseña incorrectos. Te quedan ${MAX_INTENTOS - intentos} intento(s).`);
       }
 
+      // Mismo mensaje exista o no el correo
       throw new UnauthorizedException('Correo o contraseña incorrectos');
     }
 
@@ -78,18 +87,16 @@ export class AuthService
     return { id: usuario.id, nombre: usuario.nombre, correo: usuario.correo, rol: usuario.rol, token };
   }
 
-  // Registra la salida del sistema
-  async logout(usuario: { id: number; correo: string }, ip: string, navegador: string) {
+  // Cierra la sesión: el token deja de servir aunque no haya vencido
+  async logout(usuario: { id: number; correo: string; exp: number }, token: string, ip: string, navegador: string) {
+    this.sesiones.revocar(token, usuario.exp);
     await this.logsService.registrar({
-      correo: usuario.correo,
-      usuarioId: usuario.id,
-      evento: 'salida',
-      ip,
-      navegador,
+      correo: usuario.correo, usuarioId: usuario.id, evento: 'salida', ip, navegador,
     });
     return { mensaje: 'Sesión cerrada' };
   }
-    // Paso 1 de la recuperación: genera el token y "envía" el correo
+
+  // Paso 1 de la recuperación: genera el token y envía el correo
   async olvideContrasena(correo: string, ip: string, navegador: string) {
     // Siempre la misma respuesta, para no revelar si el correo existe
     const respuesta = {
@@ -99,8 +106,8 @@ export class AuthService
     const usuario = await this.usuariosService.findParaLogin(correo.trim().toLowerCase());
     if (!usuario) return respuesta;
 
-    const token = randomBytes(32).toString('hex');                          // el que recibe el usuario
-    const tokenHash = createHash('sha256').update(token).digest('hex');     // el que se guarda
+    const token = randomBytes(32).toString('hex');                       // el que recibe el usuario
+    const tokenHash = createHash('sha256').update(token).digest('hex');  // el que se guarda
     const expira = new Date(Date.now() + MINUTOS_TOKEN * 60000);
 
     await this.usuariosService.guardarTokenRecuperacion(usuario.id, tokenHash, expira);
@@ -108,10 +115,22 @@ export class AuthService
       correo: usuario.correo, usuarioId: usuario.id, evento: 'recuperacion', ip, navegador,
     });
 
-    // CORREO SIMULADO: en un sistema real aquí se enviaría un email (Nodemailer)
-    this.logger.log(
-      `[CORREO SIMULADO] Para: ${usuario.correo} | Enlace (vence en ${MINUTOS_TOKEN} min): ` +
-      `${process.env.FRONTEND_URL ?? 'http://localhost:3000'}/restablecer?token=${token}`);
+    const enlace = `${process.env.FRONTEND_URL ?? 'http://localhost:3000'}/restablecer?token=${token}`;
+    const nombre = usuario.nombre.replace(/[<>&"']/g, '');
+
+    try {
+      await this.correoService.enviar(
+        usuario.correo,
+        'Recupera tu contraseña de VitaHabits',
+        `<p>Hola ${nombre},</p>
+         <p>Para crear una contraseña nueva entra a este enlace (vence en ${MINUTOS_TOKEN} minutos):</p>
+         <p><a href="${enlace}">Crear nueva contraseña</a></p>
+         <p>Si no lo pediste tú, ignora este mensaje.</p>`,
+      );
+    } catch (error) {
+      // Si el correo falla, se registra el error pero no se le dice nada al usuario
+      this.logger.error(`No se pudo enviar el correo de recuperación: ${error}`);
+    }
 
     return respuesta;
   }

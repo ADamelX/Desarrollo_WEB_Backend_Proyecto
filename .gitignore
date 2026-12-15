@@ -1,0 +1,6 @@
+# Variables de entorno con claves reales: nunca se suben
+.env
+*.env
+!.env.example
+backend/.env
+frontend/.env

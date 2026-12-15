@@ -8,6 +8,7 @@ import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/guards/roles.decorator.js';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 // ...
 @ApiTags('Usuarios')   // título del grupo en Swagger
 @ApiBearerAuth()   
@@ -31,7 +32,7 @@ export class UsuariosController {
   findOne(@Param('id') id: string): Promise<Usuario> {
     return this.usuariosService.findOne(+id);
   }
-
+  @Throttle({ default: { limit: 5, ttl: 60000 } })   // máximo 5 registros por minuto desde la misma IP
   // POST /usuarios - Registra un usuario (libre)
   @Post()
   @HttpCode(HttpStatus.CREATED)

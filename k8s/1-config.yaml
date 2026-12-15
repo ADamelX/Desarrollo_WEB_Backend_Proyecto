@@ -4,18 +4,8 @@ kind: ConfigMap
 metadata:
   name: vitahabits-config
 data:
-  DB_HOST: mysql          # nombre del Service de MySQL (más abajo)
+  DB_HOST: mysql          # nombre del Service de MySQL
   DB_PORT: "3306"
   DB_NAME: vitahabits
-  DB_USER: root
+  DB_USER: vitahabits_app
   FRONTEND_URL: http://localhost:3000
----
-# Secret: datos sensibles (contraseñas, claves)
-apiVersion: v1
-kind: Secret
-metadata:
-  name: vitahabits-secreto
-type: Opaque
-stringData:
-  DB_PASSWORD: vitahabits123
-  JWT_SECRET: clave_secreta_de_demostracion

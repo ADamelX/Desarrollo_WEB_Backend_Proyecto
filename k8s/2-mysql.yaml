@@ -1,4 +1,4 @@
-# Disco donde MySQL guarda los datos (sobrevive si el pod se reinicia)
+# Disco donde MySQL guarda los datos
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -9,7 +9,6 @@ spec:
     requests:
       storage: 1Gi
 ---
-# Deployment: define cómo correr MySQL
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -17,7 +16,7 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate          # al actualizar, apaga el anterior antes de crear el nuevo
+    type: Recreate
   selector:
     matchLabels:
       app: mysql
@@ -36,16 +35,28 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: vitahabits-secreto
-                  key: DB_PASSWORD
+                  key: MYSQL_ROOT_PASSWORD
             - name: MYSQL_DATABASE
               valueFrom:
                 configMapKeyRef:
                   name: vitahabits-config
                   key: DB_NAME
+            - name: MYSQL_USER          # usuario propio de la aplicación (no root)
+              valueFrom:
+                configMapKeyRef:
+                  name: vitahabits-config
+                  key: DB_USER
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: vitahabits-secreto
+                  key: DB_PASSWORD
           volumeMounts:
             - name: datos
               mountPath: /var/lib/mysql
-          readinessProbe:   # "listo" cuando MySQL responde
+            - name: esquema             # el script crea las tablas al primer arranque
+              mountPath: /docker-entrypoint-initdb.d
+          readinessProbe:
             exec:
               command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -p$MYSQL_ROOT_PASSWORD --silent"]
             initialDelaySeconds: 15
@@ -54,8 +65,10 @@ spec:
         - name: datos
           persistentVolumeClaim:
             claimName: mysql-datos
+        - name: esquema
+          configMap:
+            name: mysql-esquema
 ---
-# Service: le da a MySQL un nombre fijo ("mysql") dentro del cluster
 apiVersion: v1
 kind: Service
 metadata:

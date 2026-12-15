@@ -3,5 +3,6 @@ import type { Request } from 'express';
 
 // Petición que ya pasó por el AuthGuard: trae los datos del token en request.user
 export type PeticionAutenticada = Request & {
-  user: { id: number; correo: string; rol: string };
+  token: string;
+  user: { id: number; correo: string; rol: string; exp: number };
 };
