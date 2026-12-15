@@ -5,12 +5,15 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { SesionesModule } from './auth/sesiones.module.js';
 import { LogsModule } from './logs/logs.module.js';
-import { MedicamentosModule } from './medicamentos/medicamentos.module.js';
 import { HabitosModule } from './habitos/habitos.module.js';
+import { MedicamentosModule } from './medicamentos/medicamentos.module.js';
 import { ReportesModule } from './reportes/reportes.module.js';
 let AppModule = class AppModule {
 };
@@ -19,22 +22,26 @@ AppModule = __decorate([
         imports: [
             TypeOrmModule.forRoot({
                 type: 'mysql',
-                host: 'localhost',
-                database: 'vitahabits',
-                username: 'root',
-                password: '',
+                host: process.env.DB_HOST ?? 'localhost',
+                port: Number(process.env.DB_PORT ?? 3306),
+                database: process.env.DB_NAME ?? 'vitahabits',
+                username: process.env.DB_USER ?? 'root',
+                password: process.env.DB_PASSWORD ?? '',
+                ssl: process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2' } : undefined,
                 autoLoadEntities: true,
-                synchronize: true,
+                synchronize: process.env.DB_SYNC === 'true',
             }),
+            ThrottlerModule.forRoot([{ ttl: 60000, limit: 100 }]),
+            SesionesModule,
             UsuariosModule,
             AuthModule,
             LogsModule,
-            MedicamentosModule,
             HabitosModule,
+            MedicamentosModule,
             ReportesModule,
         ],
         controllers: [],
-        providers: [],
+        providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
     })
 ], AppModule);
 export { AppModule };

@@ -11,28 +11,35 @@ var AuthService_1;
 import { BadRequestException, ForbiddenException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
+import { createHash, randomBytes } from 'crypto';
 import { UsuariosService } from '../usuarios/usuarios.service.js';
 import { LogsService } from '../logs/logs.service.js';
+import { CorreoService } from '../correo/correo.service.js';
 import { CaptchaService } from './captcha.service.js';
-import { createHash, randomBytes } from 'crypto';
+import { SesionesService } from './sesiones.service.js';
 const MAX_INTENTOS = 3;
 const MINUTOS_BLOQUEO = 2;
 const MINUTOS_TOKEN = 15;
+const HASH_FALSO = bcrypt.hashSync('contrasena-falsa', 10);
 let AuthService = AuthService_1 = class AuthService {
     usuariosService;
     captchaService;
     logsService;
+    correoService;
+    sesiones;
     jwtService;
     logger = new Logger(AuthService_1.name);
-    constructor(usuariosService, captchaService, logsService, jwtService) {
+    constructor(usuariosService, captchaService, logsService, correoService, sesiones, jwtService) {
         this.usuariosService = usuariosService;
         this.captchaService = captchaService;
         this.logsService = logsService;
+        this.correoService = correoService;
+        this.sesiones = sesiones;
         this.jwtService = jwtService;
     }
     async login(loginDto, ip, navegador) {
         const correo = loginDto.correo.trim().toLowerCase();
-        if (!this.captchaService.validar(loginDto.captchaId, loginDto.captchaRespuesta)) {
+        if (!(await this.captchaService.validar(loginDto.captchaId, loginDto.captchaRespuesta))) {
             throw new BadRequestException('CAPTCHA incorrecto o vencido');
         }
         const usuario = await this.usuariosService.findParaLogin(correo);
@@ -41,7 +48,9 @@ let AuthService = AuthService_1 = class AuthService {
             const minutos = Math.ceil((usuario.bloqueadoHasta.getTime() - Date.now()) / 60000);
             throw new ForbiddenException(`Cuenta bloqueada. Intenta de nuevo en ${minutos} minuto(s).`);
         }
-        if (!usuario || !(await bcrypt.compare(loginDto.contrasena, usuario.contrasena))) {
+        const hash = usuario ? usuario.contrasena : HASH_FALSO;
+        const correcta = await bcrypt.compare(loginDto.contrasena, hash);
+        if (!usuario || !correcta) {
             await this.logsService.registrar({ ...datosLog, evento: 'intento_fallido' });
             if (usuario) {
                 const intentos = usuario.intentosFallidos + 1;
@@ -52,7 +61,6 @@ let AuthService = AuthService_1 = class AuthService {
                     throw new ForbiddenException(`Superaste los ${MAX_INTENTOS} intentos. Cuenta bloqueada por ${MINUTOS_BLOQUEO} minutos.`);
                 }
                 await this.usuariosService.guardarIntentos(usuario.id, intentos, null);
-                throw new UnauthorizedException(`Correo o contraseña incorrectos. Te quedan ${MAX_INTENTOS - intentos} intento(s).`);
             }
             throw new UnauthorizedException('Correo o contraseña incorrectos');
         }
@@ -65,13 +73,10 @@ let AuthService = AuthService_1 = class AuthService {
         });
         return { id: usuario.id, nombre: usuario.nombre, correo: usuario.correo, rol: usuario.rol, token };
     }
-    async logout(usuario, ip, navegador) {
+    async logout(usuario, token, ip, navegador) {
+        this.sesiones.revocar(token, usuario.exp);
         await this.logsService.registrar({
-            correo: usuario.correo,
-            usuarioId: usuario.id,
-            evento: 'salida',
-            ip,
-            navegador,
+            correo: usuario.correo, usuarioId: usuario.id, evento: 'salida', ip, navegador,
         });
         return { mensaje: 'Sesión cerrada' };
     }
@@ -89,8 +94,17 @@ let AuthService = AuthService_1 = class AuthService {
         await this.logsService.registrar({
             correo: usuario.correo, usuarioId: usuario.id, evento: 'recuperacion', ip, navegador,
         });
-        this.logger.log(`[CORREO SIMULADO] Para: ${usuario.correo} | Enlace (vence en ${MINUTOS_TOKEN} min): ` +
-            `http://localhost:3000/restablecer?token=${token}`);
+        const enlace = `${process.env.FRONTEND_URL ?? 'http://localhost:3000'}/restablecer?token=${token}`;
+        const nombre = usuario.nombre.replace(/[<>&"']/g, '');
+        try {
+            await this.correoService.enviar(usuario.correo, 'Recupera tu contraseña de VitaHabits', `<p>Hola ${nombre},</p>
+         <p>Para crear una contraseña nueva entra a este enlace (vence en ${MINUTOS_TOKEN} minutos):</p>
+         <p><a href="${enlace}">Crear nueva contraseña</a></p>
+         <p>Si no lo pediste tú, ignora este mensaje.</p>`);
+        }
+        catch (error) {
+            this.logger.error(`No se pudo enviar el correo de recuperación: ${error}`);
+        }
         return respuesta;
     }
     async restablecerContrasena(dto, ip, navegador) {
@@ -111,6 +125,8 @@ AuthService = AuthService_1 = __decorate([
     __metadata("design:paramtypes", [UsuariosService,
         CaptchaService,
         LogsService,
+        CorreoService,
+        SesionesService,
         JwtService])
 ], AuthService);
 export { AuthService };

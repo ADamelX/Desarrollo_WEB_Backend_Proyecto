@@ -7,11 +7,12 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { UsuariosModule } from '../usuarios/usuarios.module.js';
+import { LogsModule } from '../logs/logs.module.js';
+import { CorreoModule } from '../correo/correo.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { CaptchaService } from './captcha.service.js';
 import { JWT_SECRET } from './jwt.constants.js';
-import { LogsModule } from '../logs/logs.module.js';
 let AuthModule = class AuthModule {
 };
 AuthModule = __decorate([
@@ -19,6 +20,7 @@ AuthModule = __decorate([
         imports: [
             UsuariosModule,
             LogsModule,
+            CorreoModule,
             JwtModule.register({
                 global: true,
                 secret: JWT_SECRET,

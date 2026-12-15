@@ -4,25 +4,43 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
 import { Injectable } from '@nestjs/common';
-import { randomInt, randomUUID } from 'crypto';
+import { JwtService } from '@nestjs/jwt';
+import { createHmac, randomInt } from 'crypto';
+import { JWT_SECRET } from './jwt.constants.js';
 let CaptchaService = class CaptchaService {
-    retos = new Map();
-    generar() {
+    jwtService;
+    constructor(jwtService) {
+        this.jwtService = jwtService;
+    }
+    clave() {
+        return `${JWT_SECRET}:captcha`;
+    }
+    huella(respuesta) {
+        return createHmac('sha256', this.clave()).update(String(respuesta)).digest('hex');
+    }
+    async generar() {
         const a = randomInt(1, 10);
         const b = randomInt(1, 10);
-        const id = randomUUID();
-        this.retos.set(id, { respuesta: a + b, expira: Date.now() + 5 * 60000 });
+        const id = await this.jwtService.signAsync({ h: this.huella(a + b) }, { secret: this.clave(), expiresIn: '5m' });
         return { id, pregunta: `¿Cuánto es ${a} + ${b}?` };
     }
-    validar(id, respuesta) {
-        const reto = this.retos.get(id);
-        this.retos.delete(id);
-        return !!reto && reto.expira > Date.now() && reto.respuesta === Number(respuesta);
+    async validar(id, respuesta) {
+        try {
+            const { h } = await this.jwtService.verifyAsync(id, { secret: this.clave() });
+            return h === this.huella(Number(respuesta));
+        }
+        catch {
+            return false;
+        }
     }
 };
 CaptchaService = __decorate([
-    Injectable()
+    Injectable(),
+    __metadata("design:paramtypes", [JwtService])
 ], CaptchaService);
 export { CaptchaService };
 //# sourceMappingURL=captcha.service.js.map

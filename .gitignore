@@ -4,3 +4,4 @@
 !.env.example
 backend/.env
 frontend/.env
+parche-secret.json

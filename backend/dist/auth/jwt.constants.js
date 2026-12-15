@@ -1,2 +1,2 @@
-export const JWT_SECRET = process.env.JWT_SECRET || 'vitahabits_clave_de_desarrollo';
+export const JWT_SECRET = process.env.JWT_SECRET;
 //# sourceMappingURL=jwt.constants.js.map

@@ -9,9 +9,11 @@ function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [usuario, setUsuario] = useState(obtenerUsuario());
+  const [abierto, setAbierto] = useState(false);
 
   useEffect(() => {
     setUsuario(obtenerUsuario());
+    setAbierto(false);   
   }, [location]);
 
   const manejarCerrarSesion = async () => {
@@ -28,19 +30,32 @@ function Navbar() {
   return (
     <nav className="navbar">
       <Link to={usuario ? "/dashboard" : "/"} className="navbar-logo">
-        <img src="/logo.png" alt="Logo de VitaHabits" className="logo-navbar" / >
+        <img src="/logo.png" alt="Logo de VitaHabits" className="logo-navbar" />
         <span className="logo-texto">
         <span className="logo-vita">Vita</span>
         <span className="logo-habits">Habits</span>
       </span>
-
+          
       </Link>
-
+      <button
+        type="button"
+        className="navbar-burger"
+        onClick={() => setAbierto(!abierto)}
+        aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
+        aria-expanded={abierto}
+        aria-controls="menu-principal"
+      >
+        {abierto ? "✕" : "☰"}
+      </button>
       {usuario ? (
-        <div className="navbar-links">
+        <div
+          id="menu-principal"
+          className={`navbar-links ${abierto ? "abierto" : ""}`}
+        >
           <Link to="/habitos">Hábitos</Link>
           <Link to="/logros">Logros</Link>
           <Link to="/perfil" className="navbar-perfil">
+
             <span className="avatar-navbar">
               {usuario.nombre.charAt(0).toUpperCase()}
             </span>
@@ -51,7 +66,10 @@ function Navbar() {
           </button>
         </div>
       ) : (
-        <div className="navbar-links">
+       <div
+        id="menu-principal"
+        className={`navbar-links ${abierto ? "abierto" : ""}`}
+      >
           <Link to="/registro" className="btn-registro">Registrarse</Link>
           <Link to="/inicio-sesion" className="btn-login">Iniciar Sesión</Link>
         </div>

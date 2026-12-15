@@ -20,6 +20,7 @@ import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/guards/roles.decorator.js';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 let UsuariosController = class UsuariosController {
     usuariosService;
     constructor(usuariosService) {
@@ -61,6 +62,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], UsuariosController.prototype, "findOne", null);
 __decorate([
+    Throttle({ default: { limit: 5, ttl: 60000 } }),
     Post(),
     HttpCode(HttpStatus.CREATED),
     openapi.ApiResponse({ status: HttpStatus.CREATED }),

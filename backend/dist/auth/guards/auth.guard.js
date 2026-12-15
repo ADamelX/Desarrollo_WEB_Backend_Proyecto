@@ -9,10 +9,13 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { SesionesService } from '../sesiones.service.js';
 let AuthGuard = class AuthGuard {
     jwtService;
-    constructor(jwtService) {
+    sesiones;
+    constructor(jwtService, sesiones) {
         this.jwtService = jwtService;
+        this.sesiones = sesiones;
     }
     async canActivate(context) {
         const request = context.switchToHttp().getRequest();
@@ -20,8 +23,12 @@ let AuthGuard = class AuthGuard {
         if (tipo !== 'Bearer' || !token) {
             throw new UnauthorizedException('Debes iniciar sesión');
         }
+        if (this.sesiones.estaRevocado(token)) {
+            throw new UnauthorizedException('La sesión ya fue cerrada');
+        }
         try {
             request.user = await this.jwtService.verifyAsync(token);
+            request.token = token;
         }
         catch {
             throw new UnauthorizedException('Tu sesión no es válida o venció');
@@ -31,7 +38,8 @@ let AuthGuard = class AuthGuard {
 };
 AuthGuard = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [JwtService])
+    __metadata("design:paramtypes", [JwtService,
+        SesionesService])
 ], AuthGuard);
 export { AuthGuard };
 //# sourceMappingURL=auth.guard.js.map

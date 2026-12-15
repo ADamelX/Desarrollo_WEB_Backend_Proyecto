@@ -9,3 +9,4 @@ data:
   DB_NAME: vitahabits
   DB_USER: vitahabits_app
   FRONTEND_URL: http://localhost:3000
+  DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"

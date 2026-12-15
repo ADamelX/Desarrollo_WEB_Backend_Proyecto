@@ -12,13 +12,14 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 import * as openapi from "@nestjs/swagger";
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service.js';
 import { CaptchaService } from './captcha.service.js';
 import { LoginDto } from './dto/login.dto.js';
-import { AuthGuard } from './guards/auth.guard.js';
 import { OlvideDto } from './dto/olvide.dto.js';
 import { RestablecerDto } from './dto/restablecer.dto.js';
-import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { AuthGuard } from './guards/auth.guard.js';
 let AuthController = class AuthController {
     authService;
     captchaService;
@@ -41,7 +42,7 @@ let AuthController = class AuthController {
     }
     logout(request) {
         const { ip, navegador } = this.datosCliente(request);
-        return this.authService.logout(request.user, ip, navegador);
+        return this.authService.logout(request.user, request.token, ip, navegador);
     }
     olvide(dto, request) {
         const { ip, navegador } = this.datosCliente(request);
@@ -54,6 +55,7 @@ let AuthController = class AuthController {
 };
 __decorate([
     Get('captcha'),
+    Throttle({ default: { limit: 20, ttl: 60000 } }),
     openapi.ApiResponse({ status: 200 }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
@@ -62,6 +64,7 @@ __decorate([
 __decorate([
     Post('login'),
     HttpCode(HttpStatus.OK),
+    Throttle({ default: { limit: 5, ttl: 60000 } }),
     openapi.ApiResponse({ status: HttpStatus.OK }),
     __param(0, Body()),
     __param(1, Req()),
@@ -82,6 +85,7 @@ __decorate([
 __decorate([
     Post('olvide'),
     HttpCode(HttpStatus.OK),
+    Throttle({ default: { limit: 3, ttl: 60000 } }),
     openapi.ApiResponse({ status: HttpStatus.OK }),
     __param(0, Body()),
     __param(1, Req()),
@@ -92,6 +96,7 @@ __decorate([
 __decorate([
     Post('restablecer'),
     HttpCode(HttpStatus.OK),
+    Throttle({ default: { limit: 5, ttl: 60000 } }),
     openapi.ApiResponse({ status: HttpStatus.OK }),
     __param(0, Body()),
     __param(1, Req()),

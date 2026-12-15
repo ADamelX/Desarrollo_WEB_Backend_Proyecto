@@ -4,15 +4,16 @@ import { CaptchaService } from './captcha.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { OlvideDto } from './dto/olvide.dto.js';
 import { RestablecerDto } from './dto/restablecer.dto.js';
+import type { PeticionAutenticada } from './tipos.js';
 export declare class AuthController {
     private readonly authService;
     private readonly captchaService;
     constructor(authService: AuthService, captchaService: CaptchaService);
     private datosCliente;
-    captcha(): {
-        id: `${string}-${string}-${string}-${string}-${string}`;
+    captcha(): Promise<{
+        id: string;
         pregunta: string;
-    };
+    }>;
     login(loginDto: LoginDto, request: Request): Promise<{
         id: number;
         nombre: string;
@@ -20,12 +21,7 @@ export declare class AuthController {
         rol: string;
         token: string;
     }>;
-    logout(request: Request & {
-        user: {
-            id: number;
-            correo: string;
-        };
-    }): Promise<{
+    logout(request: PeticionAutenticada): Promise<{
         mensaje: string;
     }>;
     olvide(dto: OlvideDto, request: Request): Promise<{
