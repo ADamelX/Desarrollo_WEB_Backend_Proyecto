@@ -1,101 +1,109 @@
-﻿# VitaHabits
+# VitaHabits
 
-**Autor:** Massiel Damaris Aquise Guarachi
-**Materia:** Desarrollo WEB Backend
+**Autor:** Massiel Damaris Aquise Guarachi  
+**Materia:** Desarrollo WEB Backend  
 **Docente:** Jhonny Felipez Andrade
 
-## 1. DescripciÃ³n del proyecto
+## 1. Descripcion del proyecto
 
-VitaHabits es una aplicaciÃ³n web de salud y bienestar que permite a los usuarios crear y mantener hÃ¡bitos saludables, controlar sus medicamentos y vitaminas, y realizar un seguimiento de su progreso mediante estadÃ­sticas, rachas y logros.
+VitaHabits es una aplicacion web de salud y bienestar que permite a los usuarios crear y mantener habitos saludables, controlar sus medicamentos y vitaminas, y realizar un seguimiento de su progreso mediante estadisticas, rachas y logros.
 
-La aplicaciÃ³n cuenta con autenticaciÃ³n de usuarios, recuperaciÃ³n de contraseÃ±as por correo electrÃ³nico y una interfaz adaptable a dispositivos mÃ³viles.
+La aplicacion cuenta con autenticacion de usuarios, recuperacion de contrasenas por correo electronico y una interfaz adaptable a dispositivos moviles.
 
-## 2. TecnologÃ­as utilizadas
+## 2. Tecnologias utilizadas
 
-| Ãrea | TecnologÃ­as |
+| Area | Tecnologias |
 |---|---|
 | Frontend | React 19, React Router, Axios, Recharts |
 | Backend | NestJS 12, TypeORM, Node.js |
-| Base de datos | MySQL 8.4 |
-| AutenticaciÃ³n | JWT, bcryptjs, CAPTCHA |
+| Base de datos local | MySQL 8.4 |
+| Base de datos de produccion | TiDB Cloud, compatible con MySQL |
+| Autenticacion | JWT, bcryptjs, CAPTCHA |
 | Validaciones | class-validator, class-transformer |
-| Correo electrÃ³nico | API de Brevo |
+| Correo electronico | API de Brevo |
 | Reportes | PDFKit |
-| DocumentaciÃ³n API | Swagger |
+| Documentacion API | Swagger |
 | Contenedores | Docker, Docker Compose |
-| OrquestaciÃ³n | Kubernetes |
+| Orquestacion local | Kubernetes |
 
 ## 3. Estructura del repositorio
 
 ```text
 habitos/
-â”œâ”€â”€ backend/
-â”‚   â”œâ”€â”€ src/
-â”‚   â”‚   â”œâ”€â”€ auth/
-â”‚   â”‚   â”œâ”€â”€ correo/
-â”‚   â”‚   â”œâ”€â”€ habitos/
-â”‚   â”‚   â”œâ”€â”€ logs/
-â”‚   â”‚   â”œâ”€â”€ medicamentos/
-â”‚   â”‚   â”œâ”€â”€ reportes/
-â”‚   â”‚   â”œâ”€â”€ usuarios/
-â”‚   â”‚   â””â”€â”€ main.ts
-â”‚   â”œâ”€â”€ database/
-â”‚   â”‚   â””â”€â”€ schema.sql
-â”‚   â””â”€â”€ Dockerfile
-â”œâ”€â”€ frontend/
-â”‚   â”œâ”€â”€ src/
-â”‚   â””â”€â”€ Dockerfile
-â”œâ”€â”€ k8s/
-â”‚   â”œâ”€â”€ 1-config.yaml
-â”‚   â”œâ”€â”€ 2-mysql.yaml
-â”‚   â”œâ”€â”€ 3-backend.yaml
-â”‚   â””â”€â”€ 4-frontend.yaml
-â”œâ”€â”€ docker-compose.yml
-â”œâ”€â”€ .env.example
-â””â”€â”€ README.md
+|
+|-- backend/
+|   |-- src/
+|   |   |-- auth/
+|   |   |-- correo/
+|   |   |-- habitos/
+|   |   |-- logs/
+|   |   |-- medicamentos/
+|   |   |-- reportes/
+|   |   |-- usuarios/
+|   |   |-- main.ts
+|   |
+|   |-- database/
+|   |   |-- schema.sql
+|   |
+|   |-- Dockerfile
+|
+|-- frontend/
+|   |-- src/
+|   |-- Dockerfile
+|
+|-- k8s/
+|   |-- 1-config.yaml
+|   |-- 2-mysql.yaml
+|   |-- 3-backend.yaml
+|   |-- 4-frontend.yaml
+|
+|-- docker-compose.yml
+|-- .env.example
+|-- README.md
 ```
 
 ## 4. Funcionalidades principales
 
-| MÃ³dulo | DescripciÃ³n |
+| Modulo | Descripcion |
 |---|---|
-| Usuarios | Registro, consulta, actualizaciÃ³n y eliminaciÃ³n lÃ³gica de usuarios. Las contraseÃ±as se almacenan cifradas mediante bcrypt. |
-| AutenticaciÃ³n | Inicio y cierre de sesiÃ³n mediante JWT, CAPTCHA, permisos por rol y control de intentos fallidos. |
-| RecuperaciÃ³n de contraseÃ±a | Solicitud de recuperaciÃ³n mediante correo electrÃ³nico, con token de un solo uso y vencimiento de 15 minutos. |
-| Correo electrÃ³nico | EnvÃ­o de mensajes de recuperaciÃ³n mediante la API de Brevo. |
-| HÃ¡bitos | CreaciÃ³n, consulta, actualizaciÃ³n y eliminaciÃ³n lÃ³gica de hÃ¡bitos, con registro de cumplimiento y rachas. |
+| Usuarios | Registro, consulta, actualizacion y eliminacion logica de usuarios. Las contrasenas se almacenan protegidas mediante bcrypt. |
+| Autenticacion | Inicio y cierre de sesion mediante JWT, CAPTCHA, permisos por rol y control de intentos fallidos. |
+| Recuperacion de contrasena | Solicitud de recuperacion mediante correo electronico, con token de un solo uso y vencimiento de 15 minutos. |
+| Correo electronico | Envio de mensajes de recuperacion mediante la API de Brevo. |
+| Habitos | Creacion, consulta, actualizacion y eliminacion logica de habitos, con registro de cumplimiento y rachas. |
 | Medicamentos | Registro de medicamentos, tratamientos y tomas individuales. |
 | Logs | Registro de accesos, salidas, IP, navegador y fecha. |
-| Reportes | GeneraciÃ³n de reportes PDF y estadÃ­sticas para visualizar el progreso. |
+| Reportes | Generacion de reportes PDF y estadisticas para visualizar el progreso. |
 
 ## 5. Requisitos del proyecto
 
-| Requisito | ImplementaciÃ³n |
+| Requisito | Implementacion |
 |---|---|
 | Interfaz web | React |
 | Backend | NestJS |
-| Base de datos | MySQL |
-| Operaciones CRUD | Usuarios, hÃ¡bitos y medicamentos |
-| EliminaciÃ³n lÃ³gica | Registros marcados como inactivos |
+| Base de datos | MySQL en entorno local y TiDB Cloud en produccion |
+| Operaciones CRUD | Usuarios, habitos y medicamentos |
+| Eliminacion logica | Registros marcados como inactivos |
 | Validaciones | DTO y class-validator |
-| Seguridad de contraseÃ±as | bcryptjs |
-| Inicio de sesiÃ³n | JWT y CAPTCHA |
-| Control de intentos | Bloqueo temporal despuÃ©s de intentos fallidos |
-| RecuperaciÃ³n de contraseÃ±a | Token temporal enviado por Brevo |
-| Registro de accesos | MÃ³dulo de logs |
-| Reportes | GeneraciÃ³n de PDF |
-| EstadÃ­sticas | GrÃ¡ficos con Recharts |
-| DiseÃ±o adaptable | Interfaz responsiva y menÃº hamburguesa |
-| DocumentaciÃ³n API | Swagger |
+| Seguridad de contrasenas | bcryptjs |
+| Inicio de sesion | JWT y CAPTCHA |
+| Control de intentos | Bloqueo temporal despues de intentos fallidos |
+| Recuperacion de contrasena | Token temporal enviado por Brevo |
+| Registro de accesos | Modulo de logs |
+| Reportes | Generacion de PDF |
+| Estadisticas | Graficos con Recharts |
+| Diseno adaptable | Interfaz responsiva y menu hamburguesa |
+| Documentacion API | Swagger |
 | Contenedores | Docker |
-| Despliegue | Kubernetes |
+| Despliegue local | Kubernetes |
+| Publicacion web | Vercel, Render y TiDB Cloud |
 
-## 6. InstalaciÃ³n y ejecuciÃ³n local
+## 6. Instalacion y ejecucion local
 
 ### Requisitos previos
 
 - Node.js y npm.
-- MySQL 8.4 o compatible.
+- Docker Desktop con Docker Compose.
 - Git.
 
 ### Clonar el repositorio
@@ -107,12 +115,9 @@ cd Desarrollo_WEB_Backend_Proyecto
 
 ### Configurar variables de entorno
 
-En la raÃ­z del proyecto, crear un archivo `.env` tomando como referencia `.env.example`.
+En la raiz del proyecto, crear un archivo `.env` tomando como referencia `.env.example`.
 
-```bash
-```
-
-Completar los valores necesarios:
+Completar los valores necesarios segun las variables utilizadas por `docker-compose.yml` y los servicios:
 
 ```env
 MYSQL_ROOT_PASSWORD=CAMBIAR_POR_UNA_CLAVE_SEGURA
@@ -126,61 +131,27 @@ BREVO_API_KEY=
 MAIL_FROM=
 ```
 
-Las claves son ejemplos: cada instalaciÃ³n debe utilizar sus propias credenciales. El archivo `.env` no debe subirse al repositorio.
+Los nombres y valores deben coincidir con la configuracion del proyecto. Los valores anteriores son ejemplos: cada instalacion debe utilizar sus propias credenciales. El archivo `.env` no debe subirse al repositorio.
 
-### Ejecutar el backend
+### Ejecutar con Docker Compose
 
-```bash
-cd backend
-npm install
-npm run start:dev
-```
-
-La API estarÃ¡ disponible en:
-
-`http://localhost:3001`
-
-La documentaciÃ³n Swagger estarÃ¡ disponible en:
-
-`http://localhost:3001/docs`
-
-### Ejecutar el frontend
-
-En otra terminal:
+Desde la raiz del proyecto:
 
 ```bash
-cd frontend
-npm install
-npm start
+docker compose up --build -d
 ```
 
-La aplicaciÃ³n estarÃ¡ disponible en:
-
-`http://localhost:3000`
-
-**Base de datos:** antes de iniciar el backend, debe estar creada la base de datos `vitahabits` y deben haberse aplicado las tablas definidas en `backend/database/schema.sql`.
-
-## 7. EjecuciÃ³n con Docker Compose
-
-Con Docker Desktop instalado y el archivo `.env` configurado en la raÃ­z:
+Comprobar los servicios:
 
 ```bash
-docker compose up --build
+docker compose ps
 ```
 
-Este comando construye e inicia:
+La aplicacion estara disponible en:
 
-- MySQL 8.4.
-- Backend NestJS.
-- Frontend React servido mediante su contenedor.
-
-La aplicaciÃ³n estarÃ¡ disponible en:
-
-`http://localhost:3000`
-
-La API estarÃ¡ disponible en:
-
-`http://localhost:3001`
+- Frontend: http://localhost:3000
+- Backend: http://localhost:3001
+- Documentacion Swagger: http://localhost:3001/docs
 
 Para detener los servicios:
 
@@ -188,34 +159,60 @@ Para detener los servicios:
 docker compose down
 ```
 
-Los datos de MySQL se conservan en el volumen `datos_mysql`.
+Los datos de MySQL se conservan en el volumen definido en `docker-compose.yml`. No elimines el volumen si deseas conservar la base de datos.
 
-## 8. Despliegue con Kubernetes
+### Ejecutar backend y frontend por separado (opcional)
 
-El proyecto incluye manifiestos para desplegar MySQL, backend y frontend.
+Si se desea iniciar los proyectos sin Docker, primero debe estar disponible una base de datos configurada y deben definirse las variables de entorno necesarias.
 
-El despliegue de referencia utiliza Kubernetes en Docker Desktop y las imÃ¡genes locales:
+Backend:
 
-- `vitahabits-backend:1.0`
-- `vitahabits-frontend:1.0`
+```bash
+cd backend
+npm install
+npm run start:dev
+```
+
+Frontend, en otra terminal:
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+## 7. Base de datos
+
+En el entorno local, el proyecto utiliza MySQL 8.4. El esquema inicial se encuentra en:
+
+`backend/database/schema.sql`
+
+Antes de iniciar el backend, la base de datos debe estar creada y debe contar con las tablas requeridas por la aplicacion.
+
+En produccion se utiliza TiDB Cloud, un servicio compatible con el protocolo MySQL. No se deben publicar contrasenas ni cadenas de conexion.
+
+## 8. Ejecucion con Kubernetes
+
+El proyecto incluye manifiestos para desplegar MySQL, backend y frontend en Kubernetes. La configuracion utilizada para desarrollo local corresponde a Kubernetes en Docker Desktop.
 
 ### Requisitos previos
 
 - Docker Desktop con Kubernetes habilitado.
-- kubectl instalado y configurado.
-- ImÃ¡genes Docker construidas.
+- `kubectl` instalado y configurado.
+- Imagenes Docker del proyecto construidas y disponibles en el entorno local.
 
-### Construir las imÃ¡genes
+### Construir las imagenes
 
-Con las variables de entorno configuradas:
+Desde la carpeta principal:
 
 ```bash
-docker compose build
+docker build -t vitahabits-backend:1.0 ./backend
+docker build -t vitahabits-frontend:1.0 ./frontend
 ```
 
-### Crear los recursos de configuraciÃ³n
+### Crear los recursos de configuracion
 
-Primero aplicar el ConfigMap principal:
+Aplicar el ConfigMap principal:
 
 ```bash
 kubectl apply -f k8s/1-config.yaml
@@ -227,13 +224,17 @@ Crear el ConfigMap con el esquema de la base de datos:
 kubectl create configmap mysql-esquema --from-file=schema.sql=backend/database/schema.sql
 ```
 
-Crear el Secret de Kubernetes con las credenciales necesarias:
+Si el ConfigMap ya existe, no repitas el comando de creacion. En ese caso, revisa su configuracion antes de actualizarlo.
+
+Crear el Secret con las credenciales requeridas por los manifiestos. Sustituye los marcadores por tus propios valores:
 
 ```bash
-kubectl create secret generic vitahabits-secreto --from-literal=MYSQL_ROOT_PASSWORD=TU_CLAVE_ROOT --from-literal=DB_PASSWORD=TU_CLAVE_DB --from-literal=JWT_SECRET=TU_CLAVE_JWT --from-literal=BREVO_API_KEY=TU_API_KEY --from-literal=MAIL_FROM=TU_CORREO_VERIFICADO
+kubectl create secret generic vitahabits-secreto --from-literal=DB_PASSWORD=TU_CLAVE_DB --from-literal=JWT_SECRET=TU_CLAVE_JWT --from-literal=BREVO_API_KEY=TU_API_KEY --from-literal=MAIL_FROM=TU_CORREO_VERIFICADO
 ```
 
-Los valores anteriores son marcadores de posiciÃ³n. Deben reemplazarse por credenciales propias y no deben guardarse en archivos versionados ni compartirse pÃºblicamente.
+Si el manifiesto de MySQL requiere una clave root adicional, incluye la variable correspondiente segun `k8s/2-mysql.yaml`.
+
+No guardes credenciales reales en el repositorio ni las compartas publicamente.
 
 ### Aplicar los manifiestos
 
@@ -248,6 +249,7 @@ kubectl apply -f k8s/4-frontend.yaml
 ```bash
 kubectl get pods
 kubectl get services
+kubectl get deployments
 ```
 
 Para consultar los registros del backend:
@@ -256,77 +258,93 @@ Para consultar los registros del backend:
 kubectl logs deployment/backend
 ```
 
-Con los servicios configurados, el frontend se puede abrir en:
+En la configuracion local utilizada, el frontend se abre en:
 
-`http://localhost:3000`
+http://localhost:3000
 
-**Importante:** los manifiestos utilizan imÃ¡genes locales mediante `imagePullPolicy: Never`. Para desplegar en otro equipo o clÃºster serÃ¡ necesario construir o publicar las imÃ¡genes y adaptar esa configuraciÃ³n.
+**Importante:** los manifiestos pueden utilizar imagenes locales. Si se despliega en otro equipo o cluster, sera necesario construir o publicar las imagenes y adaptar la politica de descarga (`imagePullPolicy`) y las direcciones de los servicios.
 
 ## 9. Variables de entorno
 
+Las variables exactas dependen de la configuracion de `backend`, `frontend`, `docker-compose.yml` y los manifiestos de Kubernetes. Entre las principales se encuentran:
+
 | Variable | Uso |
 |---|---|
-| `MYSQL_ROOT_PASSWORD` | ContraseÃ±a del usuario administrador de MySQL. |
-| `DB_HOST` | DirecciÃ³n del servidor MySQL. |
-| `DB_PORT` | Puerto de MySQL. |
+| `MYSQL_ROOT_PASSWORD` | Contrasena del usuario administrador de MySQL, cuando se utiliza en el entorno local. |
+| `DB_HOST` | Direccion del servidor de base de datos. |
+| `DB_PORT` | Puerto de la base de datos. |
 | `DB_NAME` | Nombre de la base de datos. |
-| `DB_USER` | Usuario de la aplicaciÃ³n en MySQL. |
-| `DB_PASSWORD` | ContraseÃ±a del usuario de la aplicaciÃ³n. |
-| `JWT_SECRET` | Clave utilizada para firmar los tokens JWT. Debe tener al menos 32 caracteres. |
-| `FRONTEND_URL` | DirecciÃ³n del frontend. |
-| `API_URL` | DirecciÃ³n de la API utilizada al construir el frontend. |
+| `DB_USER` | Usuario de la aplicacion en la base de datos. |
+| `DB_PASSWORD` | Contrasena del usuario de la aplicacion. |
+| `JWT_SECRET` | Clave utilizada para firmar los tokens JWT. |
+| `FRONTEND_URL` | Direccion del frontend permitida o utilizada por el backend. |
+| `API_URL` | Direccion de la API utilizada por el frontend durante la construccion. |
 | `BREVO_API_KEY` | Clave de acceso a la API de Brevo. |
-| `MAIL_FROM` | DirecciÃ³n de correo verificada utilizada como remitente. |
+| `MAIL_FROM` | Direccion de correo verificada utilizada como remitente. |
 
-Las credenciales y claves privadas deben almacenarse en variables de entorno o Secrets de Kubernetes, nunca directamente en el cÃ³digo fuente.
+Las credenciales y claves privadas deben almacenarse en variables de entorno o Secrets de Kubernetes, nunca directamente en el codigo fuente.
 
-## 10. RecuperaciÃ³n de contraseÃ±a mediante Brevo
+## 10. Recuperacion de contrasena mediante Brevo
 
-El proceso de recuperaciÃ³n funciona de la siguiente manera:
+El proceso de recuperacion funciona de la siguiente manera:
 
-1. El usuario solicita recuperar su contraseÃ±a desde el frontend.
+1. El usuario solicita recuperar su contrasena desde el frontend.
 2. El backend genera un token aleatorio.
 3. Se almacena el hash del token en la base de datos.
-4. Se envÃ­a un enlace de recuperaciÃ³n mediante la API de Brevo.
-5. El usuario abre el enlace y establece una nueva contraseÃ±a.
+4. Se envia un enlace de recuperacion mediante la API de Brevo.
+5. El usuario abre el enlace y establece una nueva contrasena.
 6. El backend comprueba el token y su vencimiento.
-7. Si es vÃ¡lido, actualiza la contraseÃ±a y elimina el token de recuperaciÃ³n.
+7. Si es valido, actualiza la contrasena y consume el token de recuperacion.
 
-El token tiene una duraciÃ³n de 15 minutos y es de un solo uso.
+El token tiene una duracion limitada y es de un solo uso. La duracion configurada en el proyecto es de 15 minutos.
 
-Para utilizar el envÃ­o real de correos es necesario configurar `BREVO_API_KEY` y `MAIL_FROM` con una clave vÃ¡lida y una direcciÃ³n de remitente verificada en Brevo.
+Para utilizar el envio real de correos es necesario configurar `BREVO_API_KEY` y `MAIL_FROM` con una clave valida y una direccion de remitente verificada en Brevo.
 
-## 11. DocumentaciÃ³n de la API
+## 11. Documentacion de la API
 
-La documentaciÃ³n interactiva de los endpoints estÃ¡ disponible mediante Swagger:
+La API del backend cuenta con documentacion interactiva mediante Swagger. En el entorno local, la ruta configurada en el proyecto es:
 
-`http://localhost:3001/docs`
+http://localhost:3001/docs
 
-Entre las rutas principales se encuentran:
+Si la ruta no responde, comprueba el argumento utilizado en `SwaggerModule.setup(...)` dentro de `backend/src/main.ts` y utiliza esa ruta exacta.
 
-| MÃ©todo | Ruta | FunciÃ³n |
-|---|---|---|
-| GET | `/auth/captcha` | Generar CAPTCHA |
-| POST | `/auth/login` | Iniciar sesiÃ³n |
-| POST | `/auth/logout` | Cerrar sesiÃ³n |
-| POST | `/auth/olvide` | Solicitar recuperaciÃ³n |
-| POST | `/auth/restablecer` | Restablecer contraseÃ±a |
-| GET | `/habitos` | Consultar hÃ¡bitos |
-| GET | `/reportes/estadisticas` | Consultar estadÃ­sticas |
-| GET | `/reportes/pdf` | Generar reporte PDF |
+Swagger permite consultar los endpoints, metodos HTTP, parametros, modelos de datos y respuestas de la API. Tambien permite ejecutar solicitudes de prueba.
 
 ## 12. Seguridad y consideraciones
 
-- Las contraseÃ±as se almacenan mediante bcrypt.
-- La autenticaciÃ³n utiliza JWT.
-- Los tokens de recuperaciÃ³n se almacenan mediante hash y tienen vencimiento.
-- Los endpoints sensibles cuentan con lÃ­mites de solicitudes.
+- Las contrasenas se almacenan protegidas mediante bcrypt.
+- La autenticacion utiliza JWT.
+- Los tokens de recuperacion se almacenan mediante hash y tienen vencimiento.
+- Los endpoints sensibles cuentan con controles de solicitudes.
 - Las claves privadas no deben incluirse en el repositorio.
 - En Kubernetes, las credenciales se administran mediante Secrets.
-- El backend estÃ¡ configurado con una rÃ©plica porque algunos controles de sesiÃ³n y lÃ­mites se almacenan en memoria.
+- Las operaciones sobre recursos deben comprobar que pertenezcan al usuario autenticado.
+- No se deben mostrar archivos `.env`, tokens, claves de Brevo ni cadenas de conexion durante una demostracion.
 
-## 13. AutorÃ­a
+## 13. Despliegue en produccion
+
+La version publicada de VitaHabits utiliza los siguientes servicios:
+
+| Componente | Plataforma |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render |
+| Base de datos | TiDB Cloud |
+
+Aplicacion web:
+
+https://vitahabits.vercel.app/
+
+Repositorio:
+
+https://github.com/ADamelX/Desarrollo_WEB_Backend_Proyecto
+
+El frontend se comunica con el backend mediante la URL configurada en sus variables de entorno. El backend utiliza la configuracion de CORS para permitir el origen del frontend publicado.
+
+## 14. Autor
 
 Proyecto desarrollado para la materia **Desarrollo WEB Backend**.
 
-**Repositorio:** https://github.com/ADamelX/Desarrollo_WEB_Backend_Proyecto
+**Autor:** Massiel Damaris Aquise Guarachi  
+**Repositorio:** https://github.com/ADamelX/Desarrollo_WEB_Backend_Proyecto  
+**Aplicacion:** https://vitahabits.vercel.app/

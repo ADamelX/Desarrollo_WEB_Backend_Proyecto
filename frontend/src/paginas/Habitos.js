@@ -27,6 +27,10 @@ function Habitos() {
   // Los datos vienen del backend (hook propio)
   const { habitos, medicamentos, error, recargar } = useDatos();
   const [errorApi, setErrorApi] = useState("");
+  const [habitoEditando, setHabitoEditando] = useState(null);
+  const [nuevoNombre, setNuevoNombre] = useState("");
+  const [nuevaMeta, setNuevaMeta] = useState(1);
+  const [errorEdicion, setErrorEdicion] = useState("");
 
   // Formulario de hábito personalizado
   const [nombreHabito, setNombreHabito] = useState("");
@@ -94,17 +98,48 @@ function Habitos() {
     ejecutar(() => api.post(`/habitos/${id}/marcar`, { fecha: hoyISO() }));
   };
 
-  // UPDATE del CRUD: cambia la meta diaria de un hábito
-  const editarMeta = async (habito) => {
-    const texto = window.prompt(`Nueva meta diaria para "${habito.nombre}" (1 a 50):`, habito.meta);
-    if (texto === null) return; // canceló
+  
+  // UPDATE del CRUD: permite cambiar el nombre y la meta de cualquier hábito
+  const editarHabito = (habito) => {
+    const predet = HABITOS_PREDETERMINADOS.find(
+      (p) => p.clave === habito.clave
+    );
 
-    const meta = Number(texto);
-    if (!Number.isInteger(meta) || meta < 1 || meta > 50) {
-      setErrorApi("La meta debe ser un número entero entre 1 y 50.");
+    const nombreActual =
+      predet && habito.nombre.startsWith(`${predet.icono} `)
+        ? habito.nombre.slice(predet.icono.length).trim()
+        : habito.nombre;
+
+    setHabitoEditando(habito);
+    setNuevoNombre(nombreActual);
+    setNuevaMeta(habito.meta);
+    setErrorEdicion("");
+  };
+
+    const guardarEdicion = async (evento) => {
+    evento.preventDefault();
+
+    const nombre = nuevoNombre.trim();
+    const meta = Number(nuevaMeta);
+
+    if (nombre.length < 2 || nombre.length > 60) {
+      setErrorEdicion("El nombre debe tener entre 2 y 60 caracteres.");
       return;
     }
-    ejecutar(() => api.patch(`/habitos/${habito.id}`, { meta }));
+
+    if (!Number.isInteger(meta) || meta < 1 || meta > 50) {
+      setErrorEdicion("La meta debe ser un número entero entre 1 y 50.");
+      return;
+    }
+
+    const ok = await ejecutar(() =>
+      api.patch(`/habitos/${habitoEditando.id}`, { nombre, meta })
+    );
+
+    if (ok) {
+      setHabitoEditando(null);
+      setErrorEdicion("");
+    }
   };
 
   // DELETE lógico: el backend solo marca el hábito como inactivo
@@ -183,6 +218,68 @@ function Habitos() {
 
   return (
     <div className="habitos">
+      {habitoEditando && (
+      <div className="hab-modal-fondo" onClick={() => setHabitoEditando(null)}>
+          <div
+            className="hab-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="hab-modal-cerrar"
+              onClick={() => setHabitoEditando(null)}
+            >
+              ×
+            </button>
+
+            <div className="hab-modal-icono">✏️</div>
+
+            <h2>Editar hábito</h2>
+            <p>Modifica el nombre y tu meta diaria.</p>
+
+            <form onSubmit={guardarEdicion}>
+              <label>
+                Nombre del hábito
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={nuevoNombre}
+                  onChange={(e) => setNuevoNombre(e.target.value)}
+                />
+              </label>
+
+              <label>
+                Meta diaria
+                <input
+                  type="number"
+                  min="1"
+                  max="50"
+                  value={nuevaMeta}
+                  onChange={(e) => setNuevaMeta(e.target.value)}
+                />
+              </label>
+
+              {errorEdicion && (
+                <p className="hab-error">{errorEdicion}</p>
+              )}
+
+              <div className="hab-modal-acciones">
+                <button
+                  type="button"
+                  className="hab-modal-cancelar"
+                  onClick={() => setHabitoEditando(null)}
+                >
+                  Cancelar
+                </button>
+
+                <button type="submit" className="hab-modal-guardar">
+                  Guardar cambios
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
       {(errorApi || error) && <p className="hab-aviso-api">⚠️ {errorApi || error}</p>}
 
       {/* ================= HÁBITOS PREDETERMINADOS ================= */}
@@ -216,6 +313,9 @@ function Habitos() {
             );
           })}
         </div>
+        
+
+        
       </section>
 
       {/* ================= HÁBITOS PERSONALIZADOS ================= */}
@@ -289,16 +389,18 @@ function Habitos() {
                   </div>
 
                   <div className="hab-activo-info">
-                    <h3>{predet ? predet.nombre : h.nombre}</h3>
+                    <h3>
+                      {predet && h.nombre.startsWith(`${predet.icono} `)
+                        ? h.nombre.slice(predet.icono.length).trim()
+                        : h.nombre}
+                    </h3>
                     <p className="hab-racha">
                       🔥 Racha: {h.racha} {h.racha === 1 ? "día" : "días"} (mejor: {h.mejorRacha})
                     </p>
 
-                    {h.esPersonalizado && (
-                      <button className="hab-btn-editar" onClick={() => editarMeta(h)}>
-                        ✏️ Cambiar meta
-                      </button>
-                    )}
+                    <button className="hab-btn-editar" onClick={() => editarHabito(h)}>
+                      ✏️ Editar hábito
+                    </button> 
 
                     {h.clave === "agua" ? (
                       <div className="vasos">

@@ -385,3 +385,139 @@
   font-weight: 600;
   text-decoration: underline;
 }
+/* ================= MODAL EDITAR HÁBITO ================= */
+
+.hab-modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  animation: aparecerModal 0.2s ease;
+}
+
+.hab-modal {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  padding: 32px;
+  border-radius: 20px;
+  background: #172033;
+  border: 1px solid rgba(78, 227, 171, 0.4);
+  box-shadow: 0 0 35px rgba(78, 227, 171, 0.18);
+  color: #fff;
+  animation: subirModal 0.25s ease;
+}
+
+.hab-modal-cerrar {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  color: #aaa;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.hab-modal-icono {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.hab-modal h2 {
+  margin: 0 0 8px;
+  color: #4ee3ab;
+}
+
+.hab-modal > p {
+  color: #b8c2d1;
+  margin-bottom: 24px;
+}
+
+.hab-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hab-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #e5eaf2;
+  font-weight: 600;
+}
+
+.hab-modal input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #3c4b61;
+  background: #101827;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+.hab-modal input:focus {
+  border-color: #4ee3ab;
+  box-shadow: 0 0 0 3px rgba(78, 227, 171, 0.12);
+}
+
+.hab-modal-acciones {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.hab-modal-acciones button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.hab-modal-cancelar {
+  background: transparent;
+  border: 1px solid #64748b;
+  color: white;
+}
+
+.hab-modal-guardar {
+  background: #4ee3ab;
+  border: none;
+  color: #10231d;
+}
+
+.hab-modal-acciones button:hover {
+  opacity: 0.85;
+}
+
+@keyframes aparecerModal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes subirModal {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .hab-modal {
+    padding: 24px 20px;
+  }
+}
